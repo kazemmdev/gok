@@ -7,10 +7,9 @@ import (
 )
 
 // Database is the default database config, used when a service does not set
-// Options.Database. It mirrors Laravel's config/database.php: one connection
-// per driver, DB_CONNECTION picks the default, and DB_HOST, DB_PORT,
-// DB_DATABASE, DB_USERNAME, DB_PASSWORD fill it in. DB_URL, when set,
-// overrides those parts.
+// Options.Database. It lists one connection per driver; DB_CONNECTION picks the
+// default, and DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD fill it
+// in. DB_URL, when set, overrides those parts.
 //
 // Services get a copy of this in config/database.go to edit.
 func Database(env *Env) db.Config {

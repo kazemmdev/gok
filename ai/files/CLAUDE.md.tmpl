@@ -4,8 +4,8 @@
 
 ## Stack
 
-- Go 1.24 and [gok](https://github.com/kazemmdev/gok) [[.GokVersion]]: a JSON API service, no views or frontend.
-- Database: `[[.Driver.Name]]` by default. Connections are listed in `config/database.go` (Laravel-style: driver, host, port, database...); `DB_CONNECTION` picks the default and each driver must be in `Drivers` in `bootstrap/app.go`.
+- Go 1.24 and [gok](https://github.com/kazemmdev/gok): a JSON API service, no views or frontend.
+- Database: `[[.Driver.Name]]` by default. Connections are listed in `config/database.go` (driver, host, port, database...); `DB_CONNECTION` picks the default and each driver must be in `Drivers` in `bootstrap/app.go`.
 - Schema history in Go: `database/migrations/` (Up and Down).
 - Tests: `go test ./...` with `goktest` (in-memory SQLite, migrated per test).
 
@@ -21,7 +21,7 @@ are binding.
 ```
 main.go                    gok.Run(bootstrap.App())
 bootstrap/app.go           the one wiring point: drivers, modules, migrations, seeders, commands
-config/database.go         database connections (driver, host, port, ...), like Laravel's config/database.php
+config/database.go         database connections (driver, host, port, ...)
 modules/<name>/            one feature, one package, one file per role:
   model.go                 struct + table (orm.Model gives id, uuid, timestamps)
   dto.go                   <Name>Input (validate tags), <Name>Resource (API shape)

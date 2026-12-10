@@ -1,10 +1,9 @@
 // Package db manages named database connections and carries the current
 // connection (and transaction) through context.Context.
 //
-// Connections are configured like Laravel's config/database.php: each has a
-// name and a driver, plus host, port, database, username and password. A
-// service lists them in config/database.go and picks the default one with
-// DB_CONNECTION:
+// Each connection has a name and a driver, plus host, port, database, username
+// and password. A service lists them in config/database.go and picks the
+// default one with DB_CONNECTION:
 //
 //	DB_CONNECTION=mysql
 //	DB_HOST=127.0.0.1

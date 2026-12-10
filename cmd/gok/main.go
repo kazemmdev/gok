@@ -15,10 +15,11 @@ import (
 	"strings"
 
 	"github.com/kazemmdev/gok"
+	"github.com/kazemmdev/gok/internal/banner"
 	"github.com/kazemmdev/gok/internal/gen"
 )
 
-const usage = `gok %s — a small Laravel-style framework for Go API services
+const usage = `The Go framework for JSON API microservices
 
 Create a service
   gok new <name> [--module=path] [--db=sqlite|mysql|mariadb|pgsql] [--port=8080]
@@ -46,6 +47,9 @@ Fields: name:type[:modifier...]
 Run the service's own commands (proxied to ` + "`go run .`" + `)
   gok serve | migrate | migrate:rollback [--step=N] | migrate:fresh [--seed] | migrate:status
   gok db:seed [--class=Name] | route:list | key:generate | list
+
+Other
+  gok version | help
 `
 
 func main() {
@@ -57,13 +61,14 @@ func main() {
 
 func run(argv []string) error {
 	if len(argv) == 0 || argv[0] == "help" || argv[0] == "-h" || argv[0] == "--help" {
-		fmt.Printf(usage, gok.Version)
+		banner.Print(os.Stdout, gok.Version)
+		fmt.Print(usage)
 		return nil
 	}
 	cmd, rest := argv[0], argv[1:]
 	switch cmd {
 	case "version", "--version", "-v":
-		fmt.Println("gok", gok.Version)
+		fmt.Println(gok.VersionString())
 		return nil
 	case "new":
 		return newCommand(rest)
@@ -169,7 +174,7 @@ func report(w *gen.Writer) {
 }
 
 // proxy runs `go run . <args>` in the service root, so `gok migrate` works
-// like `php artisan migrate`.
+// from anywhere inside the service.
 func proxy(argv []string) error {
 	p, err := gen.FindProject(".")
 	if err != nil {

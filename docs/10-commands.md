@@ -11,6 +11,7 @@ The service binary is its own console: `./app <command>`, `go run . <command>`, 
 | `route:list` | every route |
 | `key:generate [--show]` | new `APP_KEY` written to `.env` |
 | `list` | everything, including your commands |
+| `--version` | the gok version the service was built with |
 
 ## Your own
 

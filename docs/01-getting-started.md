@@ -1,6 +1,6 @@
 # Getting started
 
-gok is a small framework for **JSON API microservices** in Go, shaped like Laravel:
+gok is a small framework for **JSON API microservices** in Go:
 one command creates a service, generators write the boilerplate, and business
 code lives in small feature modules.
 
@@ -10,7 +10,7 @@ code lives in small feature modules.
 go install github.com/kazemmdev/gok/cmd/gok@latest
 ```
 
-Until gok is published, build it from a checkout and point new services at it:
+To work on gok itself, build it from a checkout and point new services at it:
 
 ```bash
 cd ~/src/gok && go install ./cmd/gok

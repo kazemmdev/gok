@@ -89,7 +89,7 @@ func newCommand(argv []string) error {
 	fmt.Printf("  wrote %d files into %s\n", len(w.Created), target)
 
 	if err := runIn(abs, "go", "mod", "tidy"); err != nil {
-		fmt.Println("  ! `go mod tidy` failed. If gok is not published yet, rerun with --gok-path=<your gok checkout> or set GOK_PATH.")
+		fmt.Println("  ! `go mod tidy` failed. To use a local gok checkout, rerun with --gok-path=<your gok checkout> or set GOK_PATH.")
 	}
 	if git {
 		if err := runIn(abs, "git", "init", "-q"); err == nil && withAI {

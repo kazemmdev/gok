@@ -25,7 +25,7 @@ type Migration struct {
 }
 
 // Migrator applies and reverts migrations, tracking them per connection in a
-// "migrations" table with batch numbers (like Laravel).
+// "migrations" table with batch numbers.
 type Migrator struct {
 	DB         *db.Manager
 	Migrations []Migration
