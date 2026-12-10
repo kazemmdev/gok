@@ -101,9 +101,11 @@ func NewWithConfig(opts Options, cfg *config.Config) (*App, error) {
 	return a, nil
 }
 
-// Context returns ctx with the database manager attached, for code that runs
-// outside a request (commands, seeders, tests).
-func (a *App) Context(ctx context.Context) context.Context { return db.WithManager(ctx, a.DB) }
+// Context returns ctx with the database manager and config attached, for code
+// that runs outside a request (commands, seeders, tests).
+func (a *App) Context(ctx context.Context) context.Context {
+	return db.WithManager(config.With(ctx, a.Config), a.DB)
+}
 
 // Handler is the full HTTP handler: global middleware around the router.
 func (a *App) Handler() http.Handler {

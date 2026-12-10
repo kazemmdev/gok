@@ -29,6 +29,7 @@ type NewOptions struct {
 	Port    int
 	Docker  bool
 	AI      bool
+	Auth    bool   // the user module: register, login, me (gok make:auth)
 	GokPath string // local gok checkout for a replace directive ("" = use the published module)
 }
 
@@ -95,6 +96,14 @@ func NewProject(o NewOptions) (*Writer, error) {
 	env := strings.Replace(string(example), "APP_KEY=\n", "APP_KEY="+d.AppKey+"\n", 1)
 	if err := w.Write(".env", []byte(env)); err != nil {
 		return nil, err
+	}
+
+	if o.Auth {
+		aw, err := MakeAuth(&Project{Root: o.Dir, Module: o.Module}, false)
+		if err != nil {
+			return nil, err
+		}
+		w.Created = append(w.Created, aw.Created...)
 	}
 
 	gomod := fmt.Sprintf("module %s\n\ngo 1.24\n\nrequire github.com/kazemmdev/gok v%s\n", o.Module, gok.Version)

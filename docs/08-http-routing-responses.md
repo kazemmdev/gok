@@ -42,6 +42,7 @@ func (Handler) Publish(c *web.Ctx) error {
 ## Middleware
 
 A middleware wraps a `web.HandlerFunc`. Built in:
+- `auth.Required()`: a logged-in user, by JWT. See [auth](14-auth.md).
 - `web.APIKey(key)`: `X-API-Key` or `Authorization: Bearer`. It fails closed when the key is empty.
 - Always on: `Recover`, `Logger`, `CORS` (from `CORS_ORIGINS`).
 

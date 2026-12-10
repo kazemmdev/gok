@@ -151,3 +151,26 @@ func TestNewProjectDrivers(t *testing.T) {
 		t.Fatal("unknown driver accepted")
 	}
 }
+
+func TestMakeAuth(t *testing.T) {
+	root := t.TempDir()
+	w, err := NewProject(NewOptions{Dir: root, Name: "svc", Module: "example.com/svc", DB: "sqlite", Port: 8080, Auth: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(strings.Join(w.Created, "\n"), filepath.Join("modules", "user", "actions.go")) {
+		t.Fatalf("no user module in %v", w.Created)
+	}
+	p := &Project{Root: root, Module: "example.com/svc"}
+	if _, err := MakeAuth(p, false); err == nil {
+		t.Fatal("second run should refuse")
+	}
+	if _, err := MakeAuth(p, true); err != nil {
+		t.Fatal(err)
+	}
+	mods, _ := os.ReadFile(filepath.Join(root, "modules", "modules.go"))
+	migs, _ := filepath.Glob(filepath.Join(root, "database", "migrations", "*_create_users_table.go"))
+	if strings.Count(string(mods), "user.Module") != 1 || len(migs) != 1 {
+		t.Fatalf("registered twice:\n%s\n%v", mods, migs)
+	}
+}

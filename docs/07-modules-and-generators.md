@@ -49,6 +49,7 @@ DELETE /api/v1/products/{id}       Destroy
 | `make:command report:send --description=...` | `commands/report_send.go`, registered |
 | `make:seeder Post` | `database/seeders/post_seeder.go`, registered |
 | `make:middleware RequireAdmin` | `shared/middleware/require_admin.go` |
+| `make:auth` | `modules/user` and its migration: register, login, me ([auth](14-auth.md)) |
 
 All of them take `--force` to overwrite and `--db=<connection>` where it applies.
 They never write half a module: if one file exists, nothing is written.

@@ -19,6 +19,7 @@ import (
 	"testing"
 
 	"github.com/kazemmdev/gok"
+	"github.com/kazemmdev/gok/auth"
 	"github.com/kazemmdev/gok/config"
 	"github.com/kazemmdev/gok/db"
 	"github.com/kazemmdev/gok/db/sqlite"
@@ -37,7 +38,7 @@ type App struct {
 // Values in env override defaults (e.g. "API_KEY": "secret").
 func New(t *testing.T, opts gok.Options, env ...map[string]string) *App {
 	t.Helper()
-	values := map[string]string{"APP_ENV": "testing", "APP_DEBUG": "true"}
+	values := map[string]string{"APP_ENV": "testing", "APP_DEBUG": "true", "APP_KEY": "goktest-key-only-for-signing-in-tests"}
 	for _, e := range env {
 		for k, v := range e {
 			values[k] = v
@@ -76,6 +77,18 @@ func New(t *testing.T, opts gok.Options, env ...map[string]string) *App {
 
 // Ctx is a context with the test database, for calling actions directly.
 func (a *App) Ctx() context.Context { return a.Context(context.Background()) }
+
+// ActingAs sends every following request with a token for subject, the
+// user's public id, as if that user had logged in.
+func (a *App) ActingAs(subject string) *App {
+	a.t.Helper()
+	token, err := auth.Issue(a.Ctx(), subject)
+	if err != nil {
+		a.t.Fatalf("goktest: %v", err)
+	}
+	a.Headers["Authorization"] = "Bearer " + token.Value
+	return a
+}
 
 // Response is a recorded response.
 type Response struct {
