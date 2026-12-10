@@ -8,10 +8,12 @@ import (
 
 	"example.com/blog/modules/category"
 	"example.com/blog/modules/post"
+	"example.com/blog/modules/user"
 )
 
 // All is mounted under API_PREFIX in this order.
 var All = []gok.Module{
 	category.Module,
 	post.Module,
+	user.Module,
 }

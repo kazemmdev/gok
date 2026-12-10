@@ -6,8 +6,8 @@ import (
 )
 
 // Module plugs categories into the app (listed in modules/modules.go).
-// To protect the routes, add middleware, e.g.
-// Middleware: []web.Middleware{web.APIKey(os.Getenv("API_KEY"))}.
+// To let only logged-in users in, import gok/auth and add
+// Middleware: []web.Middleware{auth.Required()}.
 var Module = gok.Module{
 	Name:   "category",
 	Routes: Routes,
