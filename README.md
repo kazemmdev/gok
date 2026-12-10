@@ -1,6 +1,6 @@
 # gok
 
-A small, Laravel-style framework for **JSON API microservices** in Go.
+A small, framework for **JSON API microservices** in Go.
 
 - **One command** sets up a service, interactively or with flags. It can add Docker and the
   Claude Code AI setup, and it can join a monorepo through `go.work`.
@@ -51,19 +51,19 @@ curl -X POST localhost:8080/api/v1/posts -d '{"title":"Hello"}'
 
 ## Framework layout
 
-| Package | Role |
-|---|---|
-| `gok` | `Options`, `App`, `Run`, built-in commands |
-| `config` | `.env` + environment into a typed config |
-| `db`, `db/sqlite`, `db/mysql`, `db/pgsql` | drivers, named connections, transactions through `context` |
-| `schema` | Blueprint and the SQL it produces for each dialect |
-| `migrate` | the migrator (batches, rollback, fresh, status) |
-| `orm` | generic queries and writes over plain structs |
-| `web` | router, request context, JSON envelope, middleware |
-| `validate`, `apperr` | validation and errors as HTTP statuses |
-| `auth` | JWT tokens, password hashing, `auth.Required()` |
-| `goktest` | feature tests on in-memory SQLite |
-| `cmd/gok`, `internal/gen`, `stubs`, `skeleton`, `ai` | CLI, generators, templates, new-service files, AI setup |
+| Package                                              | Role                                                       |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| `gok`                                                | `Options`, `App`, `Run`, built-in commands                 |
+| `config`                                             | `.env` + environment into a typed config                   |
+| `db`, `db/sqlite`, `db/mysql`, `db/pgsql`            | drivers, named connections, transactions through `context` |
+| `schema`                                             | Blueprint and the SQL it produces for each dialect         |
+| `migrate`                                            | the migrator (batches, rollback, fresh, status)            |
+| `orm`                                                | generic queries and writes over plain structs              |
+| `web`                                                | router, request context, JSON envelope, middleware         |
+| `validate`, `apperr`                                 | validation and errors as HTTP statuses                     |
+| `auth`                                               | JWT tokens, password hashing, `auth.Required()`            |
+| `goktest`                                            | feature tests on in-memory SQLite                          |
+| `cmd/gok`, `internal/gen`, `stubs`, `skeleton`, `ai` | CLI, generators, templates, new-service files, AI setup    |
 
 ## Developing gok
 

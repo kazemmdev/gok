@@ -3,16 +3,16 @@
 `gok new --ai` (the default) adds a Claude Code setup. It is adapted from a
 project template for planning and building with agents:
 
-| Path | What it is |
-|---|---|
-| `CLAUDE.md` | rules for this service: stack, layout, layering, conventions, never-do |
-| `.claude/commands/bootstrap.md` | **`/bootstrap`**: interview → scope, data model, roadmap |
-| `.claude/commands/task.md` | `/task`: one roadmap task from scope check to commit |
-| `.claude/commands/{start,end}-session.md`, `check.md`, `retro.md` | session hygiene |
-| `.claude/agents/` | `builder`, `tester`, `reviewer`, `scribe`, `locate` |
-| `.claude/skills/gok/SKILL.md` | the gok cheat sheet the agents load when needed |
-| `docs/` | scope, data model, architecture, roadmap, testing, decisions, state |
-| `scripts/check.sh` | build, gofmt + vet, layering greps, size caps, tests |
+| Path                                                              | What it is                                                             |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `CLAUDE.md`                                                       | rules for this service: stack, layout, layering, conventions, never-do |
+| `.claude/commands/bootstrap.md`                                   | **`/bootstrap`**: interview → scope, data model, roadmap               |
+| `.claude/commands/task.md`                                        | `/task`: one roadmap task from scope check to commit                   |
+| `.claude/commands/{start,end}-session.md`, `check.md`, `retro.md` | session hygiene                                                        |
+| `.claude/agents/`                                                 | `builder`, `tester`, `reviewer`, `scribe`, `locate`                    |
+| `.claude/skills/gok/SKILL.md`                                     | the gok cheat sheet the agents load when needed                        |
+| `docs/`                                                           | scope, data model, architecture, roadmap, testing, decisions, state    |
+| `scripts/check.sh`                                                | build, gofmt + vet, layering greps, size caps, tests                   |
 
 ## The flow
 
