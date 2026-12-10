@@ -1,4 +1,4 @@
-// Package gok is a small Laravel-style framework for JSON API microservices.
+// Package gok is a framework for JSON API microservices.
 //
 // A service has one wiring point, bootstrap/app.go, that returns Options:
 //
@@ -25,9 +25,6 @@ import (
 	"github.com/kazemmdev/gok/migrate"
 	"github.com/kazemmdev/gok/web"
 )
-
-// Version is the framework version.
-const Version = "0.1.0"
 
 // Options is everything a service registers. Every list is explicit Go, so
 // the compiler checks the wiring; the generators keep the lists up to date.

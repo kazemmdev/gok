@@ -4,7 +4,7 @@ go 1.24.0
 
 toolchain go1.24.5
 
-require github.com/kazemmdev/gok v0.1.0
+require github.com/kazemmdev/gok v0.0.0
 
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect

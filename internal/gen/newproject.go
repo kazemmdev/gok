@@ -39,7 +39,6 @@ type newData struct {
 	DBName         string
 	AppKey         string
 	Date           string
-	GokVersion     string
 	ComposeService string
 }
 
@@ -62,7 +61,6 @@ func NewProject(o NewOptions) (*Writer, error) {
 		DBName:     regexp.MustCompile(`[^a-z0-9_]`).ReplaceAllString(strings.ToLower(o.Name), "_"),
 		AppKey:     "base64:" + base64.StdEncoding.EncodeToString(key),
 		Date:       time.Now().Format("2006-01-02"),
-		GokVersion: gok.Version,
 	}
 	d.ComposeService = ComposeService(d.Name, ".", d.Port, drv, "db", d.DBName)
 	if drv.Server() {
@@ -106,9 +104,14 @@ func NewProject(o NewOptions) (*Writer, error) {
 		w.Created = append(w.Created, aw.Created...)
 	}
 
-	gomod := fmt.Sprintf("module %s\n\ngo 1.24\n\nrequire github.com/kazemmdev/gok v%s\n", o.Module, gok.Version)
-	if o.GokPath != "" {
-		gomod += fmt.Sprintf("\nreplace github.com/kazemmdev/gok => %s\n", o.GokPath)
+	// The service uses the release this CLI came from. A CLI built from a
+	// checkout has none, so `go mod tidy` adds the latest release.
+	gomod := fmt.Sprintf("module %s\n\ngo 1.24\n", o.Module)
+	switch {
+	case o.GokPath != "":
+		gomod += fmt.Sprintf("\nrequire github.com/kazemmdev/gok v0.0.0\n\nreplace github.com/kazemmdev/gok => %s\n", o.GokPath)
+	case gok.IsRelease(gok.Version):
+		gomod += fmt.Sprintf("\nrequire github.com/kazemmdev/gok %s\n", gok.Version)
 	}
 	if err := w.Write("go.mod", []byte(gomod)); err != nil {
 		return nil, err
