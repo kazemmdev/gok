@@ -1,24 +1,30 @@
-# gok
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img src="docs/assets/logo-light.svg" alt="gok" width="320">
+  </picture>
+</p>
 
-A small, framework for **JSON API microservices** in Go.
+<p align="center"><b>The Go framework for JSON API microservices.</b></p>
 
-- **One command** sets up a service, interactively or with flags. It can add Docker and the
-  Claude Code AI setup, and it can join a monorepo through `go.work`.
-- **Generators** write a whole feature module from one field list, and add what they make
-  to the service's lists. `gok make:module Post title:string body:text:nullable`
-- **Small modules, small files.** Each feature has its model, dto, actions, errors, handler
-  and module in separate files, and its business logic stays in actions.
-- **Laravel-style database config.** `config/database.go` lists named connections, each with a
-  driver (`sqlite`, `mysql`, `mariadb`, `pgsql`) and host/port/database/credentials from `.env`.
-  `DB_CONNECTION` picks the default; each model or query can pick its own connection.
-- **Migrations in Go** with Up/Down, batches, `rollback`, `fresh` and `status`, compiled
-  into the binary.
-- **Explicit wiring.** `bootstrap/app.go` lists everything, so the compiler checks it.
-  There is no reflection container and no magic discovery.
-- **Login included.** A new service has a user module (register, login, me) on the shared
-  `gok/auth` package: JWT bearer tokens and `auth.Required()` to protect any route.
-- **API only:** no views, sessions or frontend tooling. It builds on `net/http` and
-  `database/sql`, with five direct dependencies.
+<p align="center">
+  <a href="https://github.com/kazemmdev/gok/releases"><img src="https://img.shields.io/github/v/tag/kazemmdev/gok?label=version&color=00ADD8" alt="Version"></a>
+  <a href="https://github.com/kazemmdev/gok/actions/workflows/ci.yml"><img src="https://github.com/kazemmdev/gok/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://pkg.go.dev/github.com/kazemmdev/gok"><img src="https://pkg.go.dev/badge/github.com/kazemmdev/gok.svg" alt="Go reference"></a>
+  <img src="https://img.shields.io/github/go-mod/go-version/kazemmdev/gok" alt="Go version">
+</p>
+
+<p align="center">
+  <a href="docs/01-getting-started.md">Getting started</a> ·
+  <a href="#docs">Docs</a> ·
+  <a href="examples/blog">Example</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+Go from an empty folder to a running API with a database, migrations, login and tests.
+The code it generates is plain Go that you own.
+
+## Quick start
 
 ```bash
 go install github.com/kazemmdev/gok/cmd/gok@latest
@@ -29,6 +35,28 @@ gok migrate
 gok serve
 curl -X POST localhost:8080/api/v1/posts -d '{"title":"Hello"}'
 ```
+
+Needs Go 1.24 or newer.
+
+## Why gok
+
+- **One command** sets up a service, interactively or with flags. It can add Docker and the
+  Claude Code AI setup, and it can join a monorepo through `go.work`.
+- **Generators** write a whole feature module from one field list, and add what they make
+  to the service's lists. `gok make:module Post title:string body:text:nullable`
+- **Small modules, small files.** Each feature has its model, dto, actions, errors, handler
+  and module in separate files, and its business logic stays in actions.
+- **Four databases, one config.** `config/database.go` lists named connections, each with a
+  driver (`sqlite`, `mysql`, `mariadb`, `pgsql`) and host/port/database/credentials from `.env`.
+  `DB_CONNECTION` picks the default; each model or query can pick its own connection.
+- **Migrations in Go** with Up/Down, batches, `rollback`, `fresh` and `status`, compiled
+  into the binary.
+- **Explicit wiring.** `bootstrap/app.go` lists everything, so the compiler checks it.
+  There is no reflection container and no magic discovery.
+- **Login included.** A new service has a user module (register, login, me) on the shared
+  `gok/auth` package: JWT bearer tokens and `auth.Required()` to protect any route.
+- **API only:** no views, sessions or frontend tooling. It builds on `net/http` and
+  `database/sql`, with six direct dependencies.
 
 ## Docs
 
@@ -75,6 +103,17 @@ bash scripts/e2e.sh                                               # CLI → serv
 E2E_DRIVER=mysql E2E_DB_URL=mysql://root:secret@127.0.0.1:3306/e2e bash scripts/e2e.sh
 ```
 
-gok is not published yet. Until it is, install the CLI from this checkout (`go install ./cmd/gok`)
-and set `GOK_PATH` to the checkout, so new services get a `replace` directive pointing at it.
-To build a Docker image of such a service, run `go mod vendor` first, so the local gok is in the build context.
+To try a checkout in real services, install the CLI from it (`go install ./cmd/gok`) and set
+`GOK_PATH` to its path, so new services get a `replace` directive pointing at it. To build a Docker
+image of such a service, run `go mod vendor` first, so the local gok is in the build context.
+
+### Releasing
+
+Publish a GitHub release with a tag like `v1.2.3`:
+
+```bash
+gh release create v1.2.3 --target main --generate-notes
+```
+
+There is no version number in the code. Go records the release in the CLI and in every service
+that uses it, and `gok version` prints it.
