@@ -19,6 +19,8 @@ import (
 	"syscall"
 	"text/tabwriter"
 	"time"
+
+	"github.com/kazemmdev/gok/internal/banner"
 )
 
 // Command is a console command run as `./app <name> [args]`.
@@ -67,6 +69,10 @@ func Main(ctx context.Context, opts Options, args []string) error {
 		printList(os.Stdout, cmds)
 		return nil
 	}
+	if name == "--version" || name == "-v" {
+		fmt.Println(VersionString())
+		return nil
+	}
 	cmd, ok := cmds[name]
 	if !ok {
 		return fmt.Errorf("unknown command %q (run `list` to see them)", name)
@@ -88,7 +94,8 @@ func printList(w io.Writer, cmds map[string]Command) {
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	fmt.Fprintf(w, "gok %s\n\nUsage: <app> <command> [flags]\n\nCommands:\n", Version)
+	banner.Print(w, Version)
+	fmt.Fprint(w, "Usage: <app> <command> [flags]\n\nCommands:\n")
 	tw := tabwriter.NewWriter(w, 0, 0, 3, ' ', 0)
 	for _, n := range names {
 		fmt.Fprintf(tw, "  %s\t%s\n", n, cmds[n].Description())
@@ -229,6 +236,9 @@ func serve(ctx context.Context, a *App, args []string) error {
 	}
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if banner.IsTerminal(os.Stdout) {
+		banner.Print(os.Stdout, Version)
+	}
 	errc := make(chan error, 1)
 	go func() {
 		slog.Info("listening", "app", a.Config.App.Name, "addr", srv.Addr, "env", a.Config.App.Env)
