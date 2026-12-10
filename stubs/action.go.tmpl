@@ -1,0 +1,20 @@
+package {{.Package}}
+
+import (
+	"context"
+
+	"github.com/kazemmdev/gok/orm"
+)
+
+// {{.Action}}{{.Name}} is the "{{.ActionHuman}}" use case for a {{.Human}}.
+func {{.Action}}{{.Name}}(ctx context.Context, id string) ({{.Name}}Resource, error) {
+	m, err := find{{.Name}}(ctx, id)
+	if err != nil {
+		return {{.Name}}Resource{}, err
+	}
+	// Change m here; return an apperr (see errors.go) when the rules say no.
+	if err := orm.Save(ctx, m); err != nil {
+		return {{.Name}}Resource{}, err
+	}
+	return New{{.Name}}Resource(m), nil
+}

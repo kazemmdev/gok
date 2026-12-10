@@ -1,0 +1,51 @@
+package {{.Package}}
+
+import (
+{{- if .NeedsJSON}}
+	"encoding/json"
+{{- end}}
+	"time"
+)
+
+// {{.Name}}Input is the request body for creating and updating a {{.Human}}.
+type {{.Name}}Input struct {
+{{- range .Fields}}
+	{{.GoName}} {{.InputType}} `json:"{{.Name}}"{{.ValidateTag}}`
+{{- end}}
+}
+
+// Fill copies the input onto a model.
+func (in {{.Name}}Input) Fill(m *{{.Name}}) {
+{{- range .Fields}}
+	{{.FillStmt}}
+{{- end}}
+}
+
+// List{{.Plural}}Query is the list endpoint's query string.
+type List{{.Plural}}Query struct {
+	Page    int
+	PerPage int
+	Search  string
+}
+
+// {{.Name}}Resource is how a {{.Human}} looks in API responses.
+type {{.Name}}Resource struct {
+	ID string `json:"id"`
+{{- range .Fields}}
+	{{.GoName}} {{.GoType}} `json:"{{.Name}}"`
+{{- end}}
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// New{{.Name}}Resource maps a model to its API shape.
+func New{{.Name}}Resource(m *{{.Name}}) {{.Name}}Resource {
+	return {{.Name}}Resource{
+		ID: m.UUID,
+{{- range .Fields}}
+		{{.GoName}}: m.{{.GoName}},
+{{- end}}
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt,
+	}
+}

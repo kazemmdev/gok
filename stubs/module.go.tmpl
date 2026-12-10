@@ -1,0 +1,20 @@
+package {{.Package}}
+
+import (
+	"github.com/kazemmdev/gok"
+	"github.com/kazemmdev/gok/web"
+)
+
+// Module plugs {{.HumanPlural}} into the app (listed in modules/modules.go).
+// To protect the routes, add middleware, e.g.
+// Middleware: []web.Middleware{web.APIKey(os.Getenv("API_KEY"))}.
+var Module = gok.Module{
+	Name:   "{{.Package}}",
+	Routes: Routes,
+}
+
+// Routes registers the endpoints under the API prefix:
+// GET/POST /{{.Route}}, GET/PUT/PATCH/DELETE /{{.Route}}/{id}.
+func Routes(r *web.Router) {
+	r.Resource("{{.Route}}", Handler{})
+}

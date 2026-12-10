@@ -1,0 +1,16 @@
+package seeders
+
+import (
+	"context"
+
+	"github.com/kazemmdev/gok"
+)
+
+// {{.Var}} fills the database with data. Run it with `gok db:seed --class={{.Name}}`.
+var {{.Var}} = gok.Seeder{
+	Name: "{{.Name}}",
+	Run: func(ctx context.Context) error {
+		// Create rows with orm.Create(ctx, &model) or call module actions.
+		return nil
+	},
+}

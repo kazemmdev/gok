@@ -1,0 +1,8 @@
+package {{.Package}}
+
+import "github.com/kazemmdev/gok/apperr"
+
+// Errors this module returns. The HTTP layer renders each with its status.
+var (
+	Err{{.Name}}NotFound = apperr.NotFound("{{.Human}} not found.")
+)

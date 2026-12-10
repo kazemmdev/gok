@@ -1,0 +1,14 @@
+package middleware
+
+import "github.com/kazemmdev/gok/web"
+
+// {{.Name}} runs before the handlers it wraps. Return an error to stop the
+// request; it is rendered like any handler error.
+// Use it on a module: Middleware: []web.Middleware{middleware.{{.Name}}()}.
+func {{.Name}}() web.Middleware {
+	return func(next web.HandlerFunc) web.HandlerFunc {
+		return func(c *web.Ctx) error {
+			return next(c)
+		}
+	}
+}

@@ -1,0 +1,79 @@
+package {{.Package}}
+
+import (
+	"context"
+	"errors"
+
+	"github.com/kazemmdev/gok/orm"
+)
+
+// Business logic for {{.HumanPlural}} lives here, one small function per use case.
+// Handlers only call these; when this file grows, split it per action
+// (actions_publish.go, ...) with `gok make:action {{.Name}} <Verb>`.
+
+// List{{.Plural}} returns one page of {{.HumanPlural}}, newest first.
+func List{{.Plural}}(ctx context.Context, q List{{.Plural}}Query) (*orm.Page[{{.Name}}Resource], error) {
+	page, err := orm.Query[{{.Name}}](ctx).
+{{- if .SearchColumns}}
+		Search(q.Search, {{.SearchColumns}}).
+{{- end}}
+		Latest().
+		Paginate(q.Page, q.PerPage)
+	if err != nil {
+		return nil, err
+	}
+	return orm.MapPage(page, New{{.Name}}Resource), nil
+}
+
+// Get{{.Name}} returns one {{.Human}} by its public id.
+func Get{{.Name}}(ctx context.Context, id string) ({{.Name}}Resource, error) {
+	m, err := find{{.Name}}(ctx, id)
+	if err != nil {
+		return {{.Name}}Resource{}, err
+	}
+	return New{{.Name}}Resource(m), nil
+}
+
+// Create{{.Name}} stores a new {{.Human}}.
+func Create{{.Name}}(ctx context.Context, in {{.Name}}Input) ({{.Name}}Resource, error) {
+	m := {{.Name}}{
+{{- range .Fields}}{{if .GoDefault}}
+		{{.GoName}}: {{.GoDefault}},
+{{- end}}{{end}}
+	}
+	in.Fill(&m)
+	if err := orm.Create(ctx, &m); err != nil {
+		return {{.Name}}Resource{}, err
+	}
+	return New{{.Name}}Resource(&m), nil
+}
+
+// Update{{.Name}} changes an existing {{.Human}}.
+func Update{{.Name}}(ctx context.Context, id string, in {{.Name}}Input) ({{.Name}}Resource, error) {
+	m, err := find{{.Name}}(ctx, id)
+	if err != nil {
+		return {{.Name}}Resource{}, err
+	}
+	in.Fill(m)
+	if err := orm.Save(ctx, m); err != nil {
+		return {{.Name}}Resource{}, err
+	}
+	return New{{.Name}}Resource(m), nil
+}
+
+// Delete{{.Name}} removes a {{.Human}}.
+func Delete{{.Name}}(ctx context.Context, id string) error {
+	m, err := find{{.Name}}(ctx, id)
+	if err != nil {
+		return err
+	}
+	return orm.Delete(ctx, m)
+}
+
+func find{{.Name}}(ctx context.Context, id string) (*{{.Name}}, error) {
+	m, err := orm.FindBy[{{.Name}}](ctx, "uuid", id)
+	if errors.Is(err, orm.ErrNotFound) {
+		return nil, Err{{.Name}}NotFound
+	}
+	return m, err
+}

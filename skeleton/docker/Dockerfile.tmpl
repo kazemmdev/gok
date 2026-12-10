@@ -1,0 +1,18 @@
+# Build a small static binary, then run it on a minimal image.
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app .
+
+FROM alpine:3.20
+RUN adduser -D -u 10001 app
+WORKDIR /srv
+COPY --from=build /out/app ./app
+RUN mkdir -p storage && chown app storage
+USER app
+ENV APP_ENV=production HTTP_PORT=8080
+EXPOSE 8080
+# Migrations are compiled in; run them, then serve.
+CMD ["sh", "-c", "./app migrate && ./app serve"]

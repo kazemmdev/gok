@@ -1,0 +1,56 @@
+package migrations
+
+import (
+	"context"
+
+	"github.com/kazemmdev/gok/migrate"
+{{- if ne .Kind "blank"}}
+	"github.com/kazemmdev/gok/schema"
+{{- end}}
+)
+
+var {{.Var}} = migrate.Migration{
+	Name: "{{.Name}}",
+{{- if .Connection}}
+	Connection: "{{.Connection}}",
+{{- end}}
+	Up: func(ctx context.Context) error {
+{{- if eq .Kind "create"}}
+		return schema.Create(ctx, "{{.Table}}", func(t *schema.Blueprint) {
+			t.ID()
+			t.UUID("uuid").Unique()
+{{- range .Fields}}
+			{{.SchemaCall}}
+{{- end}}
+			t.Timestamps()
+		})
+{{- else if eq .Kind "alter"}}
+		return schema.Alter(ctx, "{{.Table}}", func(t *schema.Blueprint) {
+{{- range .Fields}}
+			{{.SchemaCall}}
+{{- else}}
+			// t.String("slug").Nullable()
+{{- end}}
+		})
+{{- else}}
+		// Change the schema here (schema.Create, schema.Alter, schema.Exec).
+		return nil
+{{- end}}
+	},
+	Down: func(ctx context.Context) error {
+{{- if eq .Kind "create"}}
+		return schema.DropIfExists(ctx, "{{.Table}}")
+{{- else if eq .Kind "alter"}}
+		return schema.Alter(ctx, "{{.Table}}", func(t *schema.Blueprint) {
+{{- if .Fields}}
+			t.DropColumn({{.ColumnList}})
+{{- else}}
+			// t.DropColumn("slug")
+{{- end}}
+		})
+{{- else}}
+		// Undo exactly what Up did.
+		return nil
+{{- end}}
+	},
+}

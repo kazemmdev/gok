@@ -1,0 +1,13 @@
+package commands
+
+import (
+	"context"
+
+	"github.com/kazemmdev/gok"
+)
+
+// {{.Var}} runs as `./app {{.Name}}` (or `gok {{.Name}}`). ctx carries the
+// database, so actions and orm calls work as they do in a request.
+var {{.Var}} = gok.CommandFunc("{{.Name}}", "{{.Description}}", func(ctx context.Context, app *gok.App, args []string) error {
+	return nil
+})

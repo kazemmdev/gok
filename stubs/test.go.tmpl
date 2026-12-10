@@ -1,0 +1,49 @@
+package {{.Package}}_test
+
+import (
+	"testing"
+
+	"{{.ModulePath}}/bootstrap"
+	"github.com/kazemmdev/gok/goktest"
+)
+
+func body() map[string]any {
+	return map[string]any{
+{{- range .Fields}}{{if .Sample}}
+		"{{.Name}}": {{.Sample}},
+{{- end}}{{end}}
+	}
+}
+
+func Test{{.Name}}CRUD(t *testing.T) {
+{{- if .TestSkip}}
+	t.Skip("{{.TestSkip}}")
+{{- end}}
+	app := goktest.New(t, bootstrap.App())
+	base := "{{.Prefix}}/{{.Route}}"
+
+	created := app.Post(base, body()).AssertStatus(201).Payload()
+	id, _ := created["id"].(string)
+	if id == "" {
+		t.Fatalf("no id in %v", created)
+	}
+
+	app.Get(base + "/" + id).AssertStatus(200)
+	list := app.Get(base).AssertStatus(200).Payload()
+	if data, _ := list["data"].([]any); len(data) != 1 {
+		t.Fatalf("list = %v", list)
+	}
+	app.Put(base+"/"+id, body()).AssertStatus(200)
+	app.Delete(base + "/" + id).AssertStatus(200)
+	app.Get(base + "/" + id).AssertStatus(404)
+}
+{{- if .FirstRequired}}
+
+func Test{{.Name}}Validation(t *testing.T) {
+	app := goktest.New(t, bootstrap.App())
+	errs := app.Post("{{.Prefix}}/{{.Route}}", map[string]any{}).AssertStatus(422).Errors()
+	if errs["{{.FirstRequired}}"] == nil {
+		t.Fatalf("want an error for {{.FirstRequired}}, got %v", errs)
+	}
+}
+{{- end}}

@@ -1,0 +1,25 @@
+package {{.Package}}
+
+import (
+{{- if .NeedsJSON}}
+	"encoding/json"
+{{- end}}
+{{- if .NeedsTime}}
+	"time"
+{{- end}}
+
+	"github.com/kazemmdev/gok/orm"
+)
+
+// {{.Name}} is one row of the "{{.Table}}" table.
+type {{.Name}} struct {
+	orm.Model
+{{- range .Fields}}
+	{{.GoName}} {{.GoType}} `db:"{{.Name}}"`
+{{- end}}
+}
+{{- if .Connection}}
+
+// Connection keeps {{.Name}} on the "{{.Connection}}" database.
+func ({{.Name}}) Connection() string { return "{{.Connection}}" }
+{{- end}}
