@@ -1,0 +1,7 @@
+/gok
+/bin/
+.DS_Store
+examples/*/storage/*.db*
+examples/*/app
+
+.claude
