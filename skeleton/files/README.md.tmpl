@@ -30,7 +30,7 @@ a migration, and registers both. Routes: `GET/POST /api/v1/posts`,
 ```
 main.go                  gok.Run(bootstrap.App())
 bootstrap/app.go         the one wiring point: drivers, modules, migrations, seeders, commands
-config/database.go       database connections (driver, host, port...), like Laravel's config/database.php
+config/database.go       database connections (driver, host, port...)
 modules/<name>/          one feature: model, dto, actions (logic), errors, handler (thin), module
 database/migrations/     schema history, one file per change
 database/seeders/        sample and initial data

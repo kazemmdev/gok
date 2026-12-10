@@ -24,8 +24,8 @@ func (c Config) Names() []string {
 	return names
 }
 
-// ConnConfig describes one connection, like an entry of Laravel's
-// 'connections' array. Driver picks the driver; the other fields are read by it.
+// ConnConfig describes one connection. Driver picks the driver, which
+// reads the other fields.
 type ConnConfig struct {
 	Driver    string // sqlite, mysql, mariadb, pgsql
 	URL       string // optional; when set, its parts override the fields below

@@ -1,6 +1,6 @@
 # Databases and drivers
 
-Database config works like Laravel's `config/database.php`. A **connection** has a
+Database config is a list of named connections. A **connection** has a
 name and a **driver**, plus host, port, database, username and password. A
 service lists its connections in `config/database.go`, and `DB_CONNECTION` picks
 the default one:
@@ -50,15 +50,15 @@ Using a connection whose driver is not listed is an error that names the missing
 
 ## `ConnConfig` fields
 
-| Field | Laravel key | Used by |
-|---|---|---|
-| `Driver` | `driver` | all |
-| `URL` | `url` | all; its parts override the fields below |
-| `Host`, `Port` | `host`, `port` | mysql, mariadb, pgsql |
-| `Database` | `database` | all (the file path for sqlite) |
-| `Username`, `Password` | `username`, `password` | mysql, mariadb, pgsql |
-| `Charset`, `Collation` | `charset`, `collation` | mysql, mariadb (`Charset` also for pgsql) |
-| `Options` | `sslmode`, `options` | extra driver parameters: `sslmode`, `search_path` (pgsql), `tls`, `timeout` (mysql) |
+| Field | Used by |
+|---|---|
+| `Driver` | all |
+| `URL` | all; its parts override the fields below |
+| `Host`, `Port` | mysql, mariadb, pgsql |
+| `Database` | all (the file path for sqlite) |
+| `Username`, `Password` | mysql, mariadb, pgsql |
+| `Charset`, `Collation` | mysql, mariadb (`Charset` also for pgsql) |
+| `Options` | extra driver parameters: `sslmode`, `search_path` (pgsql), `tls`, `timeout` (mysql) |
 
 Connections are opened the first time they are used. The default connection is
 opened at startup, so a bad driver name fails at boot.

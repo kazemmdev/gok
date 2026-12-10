@@ -9,7 +9,7 @@ import (
 	"github.com/kazemmdev/gok/db"
 )
 
-// Database lists the database connections, like Laravel's config/database.php.
+// Database lists the database connections.
 //
 // DB_CONNECTION picks the default one. Each connection names its driver; the
 // driver must be listed in Drivers in bootstrap/app.go. DB_URL, when set,

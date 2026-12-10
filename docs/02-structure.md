@@ -3,7 +3,7 @@
 ```
 main.go                  gok.Run(bootstrap.App())
 bootstrap/app.go         the only wiring point
-config/database.go       database connections, like Laravel's config/database.php
+config/database.go       database connections
 modules/                 one folder per feature + modules.go (modules.All)
 database/migrations/     one file per schema change + migrations.go (migrations.All)
 database/seeders/        seeders.All

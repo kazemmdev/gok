@@ -1,5 +1,5 @@
-// Package schema is a Laravel-style table builder used inside migrations.
-// The same Blueprint compiles to SQLite or MySQL depending on the connection.
+// Package schema is a table builder used inside migrations.
+// The same Blueprint compiles to SQLite, MySQL, MariaDB or PostgreSQL depending on the connection.
 //
 //	schema.Create(ctx, "posts", func(t *schema.Blueprint) {
 //		t.ID()
