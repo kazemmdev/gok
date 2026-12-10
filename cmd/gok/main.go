@@ -22,7 +22,7 @@ const usage = `gok %s — a small Laravel-style framework for Go API services
 
 Create a service
   gok new <name> [--module=path] [--db=sqlite|mysql|mariadb|pgsql] [--port=8080]
-                 [--docker|--no-docker] [--ai|--no-ai] [--git|--no-git]
+                 [--auth|--no-auth] [--docker|--no-docker] [--ai|--no-ai] [--git|--no-git]
                  [--in=<monorepo dir>] [--gok-path=<local gok checkout>] [-y]
 
 Generate code (inside a service)
@@ -35,6 +35,7 @@ Generate code (inside a service)
   gok make:command <name> [--description=...]          e.g. report:send
   gok make:seeder <Name>
   gok make:middleware <Name>
+  gok make:auth                                        user module: register, login, me with JWT
   gok stub:publish                                     copy the stubs into ./stubs to customise them
   Every make command accepts --force to overwrite.
 
@@ -142,6 +143,8 @@ func makeCommand(cmd string, argv []string) error {
 			return err
 		}
 		w, err = gen.MakeMiddleware(p, a.pos[0], force)
+	case "make:auth":
+		w, err = gen.MakeAuth(p, force)
 	case "stub:publish":
 		w, err = gen.PublishStubs(p, force)
 	default:

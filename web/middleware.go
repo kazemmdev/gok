@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/kazemmdev/gok/config"
 )
 
 // Recover turns a panic into a 500 and logs the stack.
@@ -70,8 +72,26 @@ func CORS(origins []string) func(http.Handler) http.Handler {
 // "Authorization: Bearer <key>") equals key. An empty key rejects everything,
 // so a missing setting fails closed. Useful between internal services.
 func APIKey(key string) Middleware {
+	return apiKey(func(*Ctx) string { return key })
+}
+
+// APIKeyFromEnv is APIKey with the key read from an env variable, such as
+// "API_KEY", in .env or the process environment. Use it rather than
+// os.Getenv, which does not see .env.
+func APIKeyFromEnv(name string) Middleware {
+	return apiKey(func(c *Ctx) string {
+		cfg := config.From(c.Context())
+		if cfg == nil || cfg.Env == nil {
+			return ""
+		}
+		return cfg.Env.String(name, "")
+	})
+}
+
+func apiKey(keyFor func(c *Ctx) string) Middleware {
 	return func(next HandlerFunc) HandlerFunc {
 		return func(c *Ctx) error {
+			key := keyFor(c)
 			got := c.Header("X-API-Key")
 			if got == "" {
 				got = strings.TrimPrefix(c.Header("Authorization"), "Bearer ")

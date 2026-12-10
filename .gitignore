@@ -4,4 +4,5 @@
 examples/*/storage/*.db*
 examples/*/app
 
-.claude
+# This repo's own setup; ai/files/.claude ships with gok.
+/.claude

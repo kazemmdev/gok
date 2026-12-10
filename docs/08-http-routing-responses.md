@@ -6,7 +6,7 @@ gok serves JSON only. Routes are registered in each module's `module.go`, under 
 var Module = gok.Module{
 	Name:       "post",
 	Routes:     Routes,
-	Middleware: []web.Middleware{web.APIKey(os.Getenv("API_KEY"))}, // optional
+	Middleware: []web.Middleware{web.APIKeyFromEnv("API_KEY")}, // optional
 }
 
 func Routes(r *web.Router) {
@@ -42,7 +42,8 @@ func (Handler) Publish(c *web.Ctx) error {
 ## Middleware
 
 A middleware wraps a `web.HandlerFunc`. Built in:
-- `web.APIKey(key)`: `X-API-Key` or `Authorization: Bearer`. It fails closed when the key is empty.
+- `auth.Required()`: a logged-in user, by JWT. See [auth](14-auth.md).
+- `web.APIKeyFromEnv("API_KEY")`, or `web.APIKey(key)` for a key you already have: `X-API-Key` or `Authorization: Bearer`. It fails closed when the key is empty.
 - Always on: `Recover`, `Logger`, `CORS` (from `CORS_ORIGINS`).
 
 Middleware runs in this order: app-wide (`Options.Middleware`), then module, then group, then route.

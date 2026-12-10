@@ -20,7 +20,7 @@ export GOK_PATH=~/src/gok        # gok new adds a replace directive to this path
 ## Create a service
 
 ```bash
-gok new billing          # asks: module path, database, port, Docker, AI setup, git
+gok new billing          # asks: module path, database, port, user module, Docker, AI setup, git
 cd billing
 gok make:module Invoice number:string:unique total:decimal=12,2 paid_at:timestamp:nullable
 gok migrate

@@ -47,7 +47,7 @@ expect "gofmt clean" "$(gofmt -l .)" ""
 
 step "migrate"
 "$GOK" migrate:fresh >/dev/null
-expect "three migrations ran" "$("$GOK" migrate:status | grep -c ' 1$')" "3"
+expect "four migrations ran" "$("$GOK" migrate:status | grep -c ' 1$')" "4"
 
 step "serve and call the API"
 go build -o app .
@@ -71,11 +71,19 @@ expect "bad json 400" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$B" -d 
 expect "delete" "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE "$B/$ID")" "200"
 expect "gone 404" "$(curl -s "$B/$ID" | json 'd["message"]')" "post not found."
 expect "unknown route" "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$PORT/nope")" "404"
+
+A="localhost:$PORT/api/v1/auth"
+expect "register 201" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$A/register" -d '{"name":"Ada","email":"Ada@example.com","password":"long enough"}')" "201"
+expect "email taken 422" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$A/register" -d '{"name":"Ada","email":"ada@example.com","password":"long enough"}')" "422"
+expect "wrong password 401" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$A/login" -d '{"email":"ada@example.com","password":"not it at all"}')" "401"
+TOKEN=$(curl -s -X POST "$A/login" -d '{"email":"ada@example.com","password":"long enough"}' | json 'd["payload"]["token"]')
+expect "me with a token" "$(curl -s "$A/me" -H "Authorization: Bearer $TOKEN" | json 'd["payload"]["email"]')" "ada@example.com"
+expect "me without one 401" "$(curl -s -o /dev/null -w '%{http_code}' "$A/me")" "401"
 kill "$SERVER_PID"; wait "$SERVER_PID" 2>/dev/null || true; SERVER_PID=""
 
 step "rollback"
 "$GOK" migrate:rollback >/dev/null
-expect "pending after rollback" "$("$GOK" migrate:status | grep -c 'pending')" "3"
+expect "pending after rollback" "$("$GOK" migrate:status | grep -c 'pending')" "4"
 "$GOK" route:list >/dev/null
 
 step "service tests"

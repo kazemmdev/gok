@@ -47,6 +47,7 @@ func newCommand(argv []string) error {
 	} else if n, err := strconv.Atoi(ask.ask("HTTP port", "8080")); err == nil {
 		port = n
 	}
+	auth := yesNo(a, "auth", func() bool { return ask.confirm("Add the user module (register, login, JWT)?", true) })
 	docker := yesNo(a, "docker", func() bool { return ask.confirm("Add Dockerfile and docker-compose.yml?", true) })
 	withAI := yesNo(a, "ai", func() bool {
 		return ask.confirm("Add the Claude Code AI setup (CLAUDE.md, agents, /bootstrap planner)?", true)
@@ -80,7 +81,7 @@ func newCommand(argv []string) error {
 	}
 	w, err := gen.NewProject(gen.NewOptions{
 		Dir: abs, Name: name, Module: module, DB: db, Port: port,
-		Docker: docker, AI: withAI, GokPath: gokPath,
+		Docker: docker, AI: withAI, Auth: auth, GokPath: gokPath,
 	})
 	if err != nil {
 		return err

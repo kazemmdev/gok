@@ -6,12 +6,14 @@
 package config
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/joho/godotenv"
 	"github.com/kazemmdev/gok/db"
@@ -21,6 +23,7 @@ import (
 type Config struct {
 	App  App
 	HTTP HTTP
+	Auth Auth
 	DB   db.Config // set from Options.Database, or the default Database(env)
 	Env  *Env
 }
@@ -42,6 +45,12 @@ type HTTP struct {
 	Port        int
 	Prefix      string   // API prefix, e.g. /api/v1
 	CORSOrigins []string // empty means CORS is off
+}
+
+// Auth holds token settings (package auth).
+type Auth struct {
+	Secret string        // JWT_SECRET, or APP_KEY when that is unset
+	TTL    time.Duration // how long a token works; JWT_TTL is in minutes
 }
 
 // Addr is host:port for net/http.
@@ -75,8 +84,25 @@ func FromEnv(env *Env) *Config {
 			Prefix:      env.String("API_PREFIX", "/api/v1"),
 			CORSOrigins: env.List("CORS_ORIGINS"),
 		},
+		Auth: Auth{
+			Secret: env.String("JWT_SECRET", env.String("APP_KEY", "")),
+			TTL:    time.Duration(env.Int("JWT_TTL", 60)) * time.Minute,
+		},
 		DB: Database(env),
 	}
+	return cfg
+}
+
+type ctxKey struct{}
+
+// With attaches cfg to ctx; the app does this for every request and command.
+func With(ctx context.Context, cfg *Config) context.Context {
+	return context.WithValue(ctx, ctxKey{}, cfg)
+}
+
+// From returns the config attached to ctx, or nil.
+func From(ctx context.Context) *Config {
+	cfg, _ := ctx.Value(ctxKey{}).(*Config)
 	return cfg
 }
 

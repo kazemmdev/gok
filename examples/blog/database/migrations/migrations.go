@@ -10,4 +10,5 @@ import (
 var All = []migrate.Migration{
 	createCategoriesTable,
 	createPostsTable,
+	createUsersTable,
 }

@@ -20,7 +20,7 @@ Call other services over HTTP. Protect internal routes with a shared key:
 
 ```go
 var Module = gok.Module{Name: "invoice", Routes: Routes,
-	Middleware: []web.Middleware{web.APIKey(os.Getenv("API_KEY"))}}
+	Middleware: []web.Middleware{web.APIKeyFromEnv("API_KEY")}}
 ```
 
 Keep the client for another service inside the action or module that needs it.

@@ -15,13 +15,14 @@ func TestPublish(t *testing.T) {
 }
 ```
 
-| Helper | |
-|---|---|
-| `app.Get/Post/Put/Delete(path[, body])`, `app.Do(method, path, body)` | send a request |
-| `app.Headers["X-API-Key"] = "k"` | headers on every request |
-| `goktest.New(t, opts, map[string]string{"API_KEY": "k"})` | set env values |
-| `app.Ctx()` | a context for calling actions directly |
-| `res.AssertStatus(201)`, `res.Payload()`, `res.Errors()`, `res.Decode(&v)`, `res.JSON()` | read the response |
+| Helper                                                                                   |                                        |
+| ---------------------------------------------------------------------------------------- | -------------------------------------- |
+| `app.Get/Post/Put/Delete(path[, body])`, `app.Do(method, path, body)`                    | send a request                         |
+| `app.Headers["X-API-Key"] = "k"`                                                         | headers on every request               |
+| `goktest.New(t, opts, map[string]string{"API_KEY": "k"})`                                | set env values                         |
+| `app.ActingAs(userUUID)`                                                                 | send requests as a logged-in user      |
+| `app.Ctx()`                                                                              | a context for calling actions directly |
+| `res.AssertStatus(201)`, `res.Payload()`, `res.Errors()`, `res.Decode(&v)`, `res.JSON()` | read the response                      |
 
 `gok make:module` writes a CRUD test and a validation test for each module.
 
