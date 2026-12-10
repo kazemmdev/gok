@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# The real commit gate. Deterministic, free, and identical whether the commit
+# comes from an agent or from a human.
+#
+# Enabled by: git config core.hooksPath .githooks
+# Tracked in the repo, unlike .git/hooks — so a fresh clone only needs that
+# one config line (scripts/setup-hooks.sh runs it).
+#
+# If this is ever in your way, fix the cause. Do not pass --no-verify.
+exec bash scripts/check.sh

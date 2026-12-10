@@ -1,0 +1,4 @@
+# Must be LF on every platform: executed by bash. A CRLF script fails with an
+# unreadable "bad interpreter" error.
+*.sh text eol=lf
+.githooks/* text eol=lf

@@ -1,0 +1,109 @@
+# CLAUDE.md — [[.Name]]
+
+{{PROJECT_SUMMARY}}
+
+## Stack
+
+- Go 1.24 and [gok](https://github.com/kazemmdev/gok) [[.GokVersion]]: a JSON API service, no views or frontend.
+- Database: `[[.Driver.Name]]` by default. Connections are listed in `config/database.go` (Laravel-style: driver, host, port, database...); `DB_CONNECTION` picks the default and each driver must be in `Drivers` in `bootstrap/app.go`.
+- Schema history in Go: `database/migrations/` (Up and Down).
+- Tests: `go test ./...` with `goktest` (in-memory SQLite, migrated per test).
+
+## Invariants — never break these
+
+{{INVARIANTS}}
+
+**Do not build ahead of the current phase.** Phase tags in `docs/05-roadmap.md`
+are binding.
+
+## Folder layout
+
+```
+main.go                    gok.Run(bootstrap.App())
+bootstrap/app.go           the one wiring point: drivers, modules, migrations, seeders, commands
+config/database.go         database connections (driver, host, port, ...), like Laravel's config/database.php
+modules/<name>/            one feature, one package, one file per role:
+  model.go                 struct + table (orm.Model gives id, uuid, timestamps)
+  dto.go                   <Name>Input (validate tags), <Name>Resource (API shape)
+  actions.go               business logic: List/Get/Create/Update/Delete<Name>, actions_<verb>.go
+  errors.go                apperr values this module returns
+  handler.go               thin HTTP: bind -> one action -> c.Success
+  module.go                gok.Module + Routes
+  <name>_test.go           feature tests through HTTP
+modules/modules.go         modules.All
+database/migrations/       one file per schema change + migrations.All
+database/seeders/          seeders.All
+commands/                  console commands + commands.All
+shared/                    code two or more modules use (middleware, helpers)
+```
+
+## Layering rule
+
+Request → `handler.go` → `actions.go` → `orm` → database. Each layer only calls the next.
+
+- Handlers never use `orm.`, `db.` or `schema.`; they call exactly one action.
+- Actions take `context.Context` and DTOs, return resources or `apperr` errors, never `web` types.
+- A module never imports another module's package internals; call its exported actions.
+- `schema.` is used only in `database/migrations/`. `check.sh` enforces these.
+
+## Conventions
+
+- Generate, then edit: `gok make:module`, `make:migration`, `make:action`, `make:command`.
+  Generators register what they create in the `All` lists; don't hand-edit them unless a generator can't.
+- Split a file past ~200 lines by use case (`actions_publish.go`), never into a "utils" file.
+- Public ids are the `uuid` column; the integer `id` never leaves the service.
+- Errors are returned, not written: declare them in `errors.go` with `apperr.*`.
+- Responses: `c.Success`, `c.Created`, `c.Message`; lists return `orm.Page` from `Paginate`.
+
+## When to stop and ask
+
+Routine commands and edits run unattended, so do not ask for approval to run
+them. Stop and ask only for:
+
+1. **Product decisions with no single right answer.** If two reasonable choices
+   would produce materially different behaviour for users, ask one short
+   question with the options, then build. Do not silently pick and do not build
+   both.
+2. **Anything `.claude/settings.json` marks `ask`:** publishing to `origin` and
+   adding a dependency.
+
+Everything else: decide it yourself and state the assumption in your summary.
+
+## Never do
+
+- Add a dependency to solve something a 20-line helper solves.
+- Pass `--no-verify`, or edit a check to make a failure go away.
+- Edit a migration that may have run anywhere; write a new one.
+- Put a business rule or a query in a handler.
+- Return a model or the integer `id` from an endpoint; return a `<Name>Resource`.
+- Read, print or commit `.env`.
+
+## Git workflow and commands
+
+One branch per task, cut from `main`. Ask before force-pushing or deleting anything on `origin`.
+
+```bash
+git checkout -b <type>/<task> main      # feat/ fix/ chore/ docs/
+bash scripts/check.sh                   # must pass before the merge
+git checkout main && git merge --no-ff <type>/<task>
+
+gok make:module <Name> field:type[:modifier] ...   # module + migration, registered
+gok make:migration add_<col>_to_<table>_table <col>:<type>
+gok migrate | gok migrate:rollback | gok migrate:status | gok route:list
+go build ./... && go vet ./... && go test ./...
+```
+
+## Before finishing any task
+
+1. `bash scripts/check.sh` passes.
+2. Every new endpoint has a test in its module's `<name>_test.go`, including one failure case.
+3. A schema change has a migration whose Down undoes its Up.
+4. `docs/state/CURRENT.md` describes reality and is under 50 lines.
+
+## Context budget — long sessions cost more than big files
+
+- **Load only what the task needs.** `docs/00-index.md` has the task → document table.
+- **Read the part, not the file** (`grep -n`, then `Read` with `offset`), and never re-read a file you just wrote.
+- **Delegate fan-out, keep the conclusion.** "Where is X" → the `locate` agent.
+- **Split the task before the window fills.** Past ~50 % context: `/end-session`, then `/clear`.
+- gok's own docs: `go env GOMODCACHE` → `github.com/kazemmdev/gok@*/docs/`, or the `gok` skill.
