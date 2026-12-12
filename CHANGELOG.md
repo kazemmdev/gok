@@ -7,7 +7,12 @@
 - The version comes from the GitHub release gok was installed from. `gok.Version` is now a variable that includes the `v`.
 - Fix: new services require the gok release that created them. The v0.1.1 CLI still pinned v0.1.0.
 - Add CI.
-- The Claude Code setup for services builds test first: `/task` has `tester` write failing tests, then `builder` makes them pass with `gok make:model ... -m -c`.
+- The Claude Code setup for services plans in GitHub Issues: versions are milestones, phases are parent issues, slices are sub-issues. The `docs/state/` files and numbered planning docs are gone; knowledge lives in `.claude/archive/`, `specs/mission.md` and `docs/adr/`.
+- `/bootstrap` checks `gh` and access (offers `gh repo create`), interviews the owner, creates the plan on GitHub, then removes itself.
+- Add `/plan` and the `planner` agent for new features, new versions and changes to the plan.
+- `builder` builds test first, red → green; `tester` is a second pass on required coverage.
+- Add the `writing-for-agents` skill to services and to this repo.
+- Add `gok ai:update`: refresh gok's agents, commands and skills in an existing service, keeping files the service changed.
 
 ## v0.1.1 (2026-12-10)
 
