@@ -183,10 +183,9 @@ func TestMakeModelAroundTestsWrittenFirst(t *testing.T) {
 		t.Fatal(err)
 	}
 	for f, want := range map[string]string{
-		".claude/commands/task.md":    "Tests first (red)",
-		".claude/agents/tester.md":    "Red: before the code exists",
+		".claude/commands/task.md":    "Build, test-first",
 		".claude/agents/builder.md":   "make:model <Name> <fields...> -m -c",
-		"docs/06-testing.md":          "make:model <Name> <fields...> -m -c",
+		"docs/agents/testing.md":      "make:model <Name> <fields...> -m -c",
 		".claude/skills/gok/SKILL.md": "-m -c",
 	} {
 		b, err := os.ReadFile(filepath.Join(root, f))

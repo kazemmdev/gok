@@ -29,13 +29,29 @@
       "Bash(wc:*)",
       "Bash(curl -s http://localhost:*)",
       "Bash(docker compose ps:*)",
-      "Bash(docker compose logs:*)"
+      "Bash(docker compose logs:*)",
+      "Bash(command -v gh)",
+      "Bash(gh auth status:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh issue comment:*)",
+      "Bash(gh issue edit:*)",
+      "Bash(gh issue close:*)",
+      "Bash(gh label:*)",
+      "Bash(gh api:*)"
     ],
     "ask": [
       "Bash(git push:*)",
       "Bash(go get:*)",
       "Bash(gok migrate:fresh:*)",
-      "Bash(gok migrate:reset:*)"
+      "Bash(gok migrate:reset:*)",
+      "Bash(gh repo create:*)",
+      "Bash(gh repo edit:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh release:*)"
     ],
     "deny": [
       "Bash(git commit --no-verify:*)",
@@ -48,6 +64,10 @@
       "Bash(docker compose down -v:*)",
       "Bash(rm -rf:*)",
       "Bash(rm -fr:*)",
+      "Bash(gh issue delete:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(gh api -X DELETE:*)",
+      "Bash(gh api --method DELETE:*)",
       "Read(./.env)",
       "Edit(./.env)",
       "Write(./.env)"

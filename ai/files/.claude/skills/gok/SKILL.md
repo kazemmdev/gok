@@ -6,7 +6,7 @@ description: How to build in this gok service — generators, module layout, orm
 # Building with gok
 
 Tests come first: write `modules/<name>/<name>_test.go` and see it fail, then
-generate the rest without overwriting it (`-m -c`, below). `docs/06-testing.md`.
+generate the rest without overwriting it (`-m -c`, below). `docs/agents/testing.md`.
 
 Always start from a generator, then edit the generated files. Generators also
 register what they create (`modules.All`, `migrations.All`, `seeders.All`,

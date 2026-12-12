@@ -106,7 +106,7 @@ func newCommand(argv []string) error {
 	fmt.Println("  gok make:module Post title:string body:text:nullable")
 	fmt.Println("  gok migrate && gok serve")
 	if withAI {
-		fmt.Println("  claude, then /bootstrap   (interview + plan for this service)")
+		fmt.Println("  claude, then /bootstrap   (connect GitHub, interview, plan as milestones and issues)")
 	}
 	return nil
 }
