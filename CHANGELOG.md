@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.1.3 (2026-12-12)
+
+- The Claude Code setup for services plans in GitHub Issues: versions are milestones, phases are parent issues, slices are sub-issues. The `docs/state/` files and numbered planning docs are gone; knowledge lives in `.claude/archive/`, `specs/mission.md` and `docs/adr/`.
+- `/bootstrap` checks `gh` and access (offers `gh repo create`), interviews the owner, creates the plan on GitHub, then removes itself.
+- Add `/plan` and the `planner` agent for new features, new versions and changes to the plan.
+- `builder` builds test first, red → green; `tester` is a second pass on required coverage.
+- Add the `writing-for-agents` skill to services: agents use it to write every doc.
+- Add `gok ai:update`: refresh gok's agents, commands and skills in an existing service, keeping files the service changed.
+
+## v0.1.2 (2026-12-10)
 
 - Add the gok logo, in the docs and in the terminal (`gok help`, `gok list`, `gok serve`).
 - `gok version` also shows the Go version and platform. A service binary answers `--version`.

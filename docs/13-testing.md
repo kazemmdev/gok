@@ -26,6 +26,20 @@ func TestPublish(t *testing.T) {
 
 `gok make:module` writes a CRUD test and a validation test for each module.
 
+### Test first
+
+To write a module's tests before the code, put them in
+`modules/<name>/<name>_test.go` and run `go test ./modules/<name>/...` to see them
+fail. Then generate the rest of the module without a test, so yours is kept:
+
+```bash
+gok make:model Post title:string body:text:nullable -m -c
+```
+
+This writes the model, DTO, actions, handler and migration and registers the
+module and the migration. The Claude Code setup (`gok new --ai`) works this way
+on every `/task`; see [AI setup](12-ai-setup.md).
+
 `goktest` replaces every connection with in-memory SQLite, whatever driver
 `config/database.go` gives it. To run the suite against MySQL or Postgres, build
 the app with `gok.NewWithConfig` and a config pointing at a test database. The

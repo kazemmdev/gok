@@ -95,4 +95,9 @@ out=$(SKIP_TESTS=0 bash scripts/check.sh 2>&1 || true)
 expect "only the bootstrap placeholders fail" "$(grep -c 'FAIL' <<<"$out")" "1"
 grep -q 'unfilled placeholders' <<<"$out" || fail "expected the placeholder check to be the failure"
 
+step "AI update"
+expect "a new service is up to date" "$("$GOK" ai:update | grep -c 'nothing to update')" "1"
+echo "# ours" >> .claude/agents/reviewer.md
+expect "a changed agent is kept" "$("$GOK" ai:update | grep -c 'kept .*reviewer.md')" "1"
+
 printf '\n\033[32mAll end-to-end checks passed.\033[0m\n'

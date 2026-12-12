@@ -5,16 +5,15 @@
 ## Stack
 
 - Go 1.24 and [gok](https://github.com/kazemmdev/gok): a JSON API service, no views or frontend.
-- Database: `[[.Driver.Name]]` by default. Connections are listed in `config/database.go` (driver, host, port, database...); `DB_CONNECTION` picks the default and each driver must be in `Drivers` in `bootstrap/app.go`.
+- Database: `[[.Driver.Name]]` by default. Connections are listed in `config/database.go`;
+  `DB_CONNECTION` picks the default and each driver must be in `Drivers` in `bootstrap/app.go`.
 - Schema history in Go: `database/migrations/` (Up and Down).
 - Tests: `go test ./...` with `goktest` (in-memory SQLite, migrated per test).
+- Work is tracked in GitHub Issues with `gh`: `docs/agents/issue-tracker.md`.
 
-## Invariants — never break these
+## Invariants: never break these
 
 {{INVARIANTS}}
-
-**Do not build ahead of the current phase.** Phase tags in `docs/05-roadmap.md`
-are binding.
 
 ## Folder layout
 
@@ -23,18 +22,16 @@ main.go                    gok.Run(bootstrap.App())
 bootstrap/app.go           the one wiring point: drivers, modules, migrations, seeders, commands
 config/database.go         database connections (driver, host, port, ...)
 modules/<name>/            one feature, one package, one file per role:
-  model.go                 struct + table (orm.Model gives id, uuid, timestamps)
-  dto.go                   <Name>Input (validate tags), <Name>Resource (API shape)
-  actions.go               business logic: List/Get/Create/Update/Delete<Name>, actions_<verb>.go
-  errors.go                apperr values this module returns
-  handler.go               thin HTTP: bind -> one action -> c.Success
-  module.go                gok.Module + Routes
+  model.go dto.go          struct + table · <Name>Input (validate tags), <Name>Resource (API shape)
+  actions.go errors.go     business logic (actions_<verb>.go per use case) · apperr values
+  handler.go module.go     thin HTTP: bind -> one action -> c.Success · gok.Module + Routes
   <name>_test.go           feature tests through HTTP
-modules/modules.go         modules.All
 database/migrations/       one file per schema change + migrations.All
-database/seeders/          seeders.All
-commands/                  console commands + commands.All
+database/seeders/          seeders.All · commands/ console commands + commands.All
 shared/                    code two or more modules use (middleware, helpers)
+specs/mission.md           scope and what we refuse to build (owner's)
+docs/adr/                  decisions, one file each
+.claude/INDEX.md           knowledge map · .claude/archive/ stable rules per area
 ```
 
 ## Layering rule
@@ -48,62 +45,96 @@ Request → `handler.go` → `actions.go` → `orm` → database. Each layer onl
 
 ## Conventions
 
-- Generate, then edit: `gok make:module`, `make:migration`, `make:action`, `make:command`.
-  Generators register what they create in the `All` lists; don't hand-edit them unless a generator can't.
+- Generate, then edit: `gok make:module`, `make:model`, `make:migration`, `make:action`,
+  `make:command`. Generators register what they create in the `All` lists.
 - Split a file past ~200 lines by use case (`actions_publish.go`), never into a "utils" file.
 - Public ids are the `uuid` column; the integer `id` never leaves the service.
 - Errors are returned, not written: declare them in `errors.go` with `apperr.*`.
 - Responses: `c.Success`, `c.Created`, `c.Message`; lists return `orm.Page` from `Paginate`.
 
+## Knowledge layer
+
+- **True about the code → the repo:** this file, `.claude/archive/`, `docs/adr/`, `specs/`.
+- **About the work → GitHub Issues:** versions are milestones, each holding `phase` parent
+  issues with their slices as sub-issues. Progress, decisions and what shipped are issue
+  comments. No state files, no changelog files.
+- **Load progressively:** `.claude/INDEX.md` → `archive/overview.md` → the ticket → the one
+  archive file its `area:*` label names → only the ADRs that file or the ticket names.
+- **Code is authoritative.** When a doc disagrees with the code, verify, then fix the doc or
+  record the discrepancy on the ticket before building on it.
+- **Promote to the archive only a rule future work must follow**, in the same commit as the
+  code that changed it. Each archive file stays under 5 KB (checked). A decision with
+  alternatives is a new ADR; a reversal supersedes the old one.
+- Writing or editing any doc: use the `writing-for-agents` skill.
+
+## Workflow
+
+| Command          | When                                                             |
+| ---------------- | ---------------------------------------------------------------- |
+| `/start-session` | First thing in a fresh session                                   |
+| `/plan <idea>`   | A new feature, a new version, or a change to the current plan    |
+| `/task <n>`      | One issue end to end: scope, build test-first, review, commit    |
+| `/check`         | Run `scripts/check.sh`                                           |
+| `/end-session`   | Before `/clear`: progress goes on the issue                      |
+| `/retro`         | Weekly: turn `lesson` issues into checks                         |
+
+No issue, no work: find one, or open it with `/plan`.
+
 ## When to stop and ask
 
-Routine commands and edits run unattended, so do not ask for approval to run
-them. Stop and ask only for:
+Routine commands and edits run unattended. Stop and ask only for:
 
-1. **Product decisions with no single right answer.** If two reasonable choices
-   would produce materially different behaviour for users, ask one short
-   question with the options, then build. Do not silently pick and do not build
-   both.
-2. **Anything `.claude/settings.json` marks `ask`:** publishing to `origin` and
-   adding a dependency.
+1. **A product decision with no single right answer:** one short question, the options, your
+   recommendation. Do not silently pick and do not build both.
+2. **A breaking API or schema change, a new call to another service, or a conflict with an ADR.**
+3. **Anything `.claude/settings.json` marks `ask`:** pushing, creating a repo or a PR, adding a
+   dependency, wiping the database.
 
-Everything else: decide it yourself and state the assumption in your summary.
+Everything else: decide it and state the assumption in your summary.
 
 ## Never do
 
 - Add a dependency to solve something a 20-line helper solves.
 - Pass `--no-verify`, or edit a check to make a failure go away.
+- Change code the task did not ask for. Mention unrelated dead code; leave it.
 - Edit a migration that may have run anywhere; write a new one.
 - Put a business rule or a query in a handler.
 - Return a model or the integer `id` from an endpoint; return a `<Name>Resource`.
 - Read, print or commit `.env`.
 
-## Git workflow and commands
+## Git
 
-One branch per task, cut from `main`. Ask before force-pushing or deleting anything on `origin`.
+Every branch belongs to one issue, cut from `main`: `feat/<n>-<short-title>`,
+`fix/<n>-<short-title>` for a `bug`, `chore/<n>-<short-title>` for tooling and docs.
+`<short-title>` is a few kebab-case words from the issue title. Commit subjects use a
+conventional prefix and reference the issue: `feat(post): publish a draft (#12)`.
+Never push, force-push or delete anything on `origin` without asking.
 
 ```bash
-git checkout -b <type>/<task> main      # feat/ fix/ chore/ docs/
-bash scripts/check.sh                   # must pass before the merge
-git checkout main && git merge --no-ff <type>/<task>
-
+bash scripts/check.sh                   # build, gofmt + vet, layering greps, caps, tests
+SKIP_TESTS=1 bash scripts/check.sh
 gok make:module <Name> field:type[:modifier] ...   # module + migration, registered
+gok make:model <Name> field:type ... -m -c         # same, around a test written first
 gok make:migration add_<col>_to_<table>_table <col>:<type>
 gok migrate | gok migrate:rollback | gok migrate:status | gok route:list
-go build ./... && go vet ./... && go test ./...
 ```
+
+The pre-commit hook (`.githooks/`) runs `check.sh`.
 
 ## Before finishing any task
 
 1. `bash scripts/check.sh` passes.
-2. Every new endpoint has a test in its module's `<name>_test.go`, including one failure case.
+2. Behaviour changes have tests at their seams (`docs/agents/testing.md`), written first and
+   seen failing first; every new endpoint has one, including a failure case.
 3. A schema change has a migration whose Down undoes its Up.
-4. `docs/state/CURRENT.md` describes reality and is under 50 lines.
+4. The issue has a closing comment: commits, verification commands and results, follow-ups
+   opened. Never close an issue with a misleading comment.
+5. The archive or an ADR is updated if a rule future work must follow changed.
 
-## Context budget — long sessions cost more than big files
+## Context budget
 
-- **Load only what the task needs.** `docs/00-index.md` has the task → document table.
-- **Read the part, not the file** (`grep -n`, then `Read` with `offset`), and never re-read a file you just wrote.
-- **Delegate fan-out, keep the conclusion.** "Where is X" → the `locate` agent.
-- **Split the task before the window fills.** Past ~50 % context: `/end-session`, then `/clear`.
+- Load only what the task needs; read the section, not the file (`grep -n`, then `Read`
+  with `offset`), and never re-read a file you just wrote.
+- "Where is X" → the `locate` agent.
+- Past ~50 % context on unfinished work: `/end-session`, then `/clear`.
 - gok's own docs: `go env GOMODCACHE` → `github.com/kazemmdev/gok@*/docs/`, or the `gok` skill.

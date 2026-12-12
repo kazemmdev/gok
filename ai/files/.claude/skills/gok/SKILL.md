@@ -5,6 +5,9 @@ description: How to build in this gok service — generators, module layout, orm
 
 # Building with gok
 
+Tests come first: write `modules/<name>/<name>_test.go` and see it fail, then
+generate the rest without overwriting it (`-m -c`, below). `docs/agents/testing.md`.
+
 Always start from a generator, then edit the generated files. Generators also
 register what they create (`modules.All`, `migrations.All`, `seeders.All`,
 `commands.All`).
@@ -13,6 +16,7 @@ register what they create (`modules.All`, `migrations.All`, `seeders.All`,
 |---|---|
 | A new resource with CRUD | `gok make:module Post title:string body:text:nullable` |
 | A model only, pick parts | `gok make:model Post title:string -m -d -a -c -t` |
+| A new resource whose tests you wrote first | `gok make:model Post title:string -m -c` (everything but the test) |
 | A column on an existing table | `gok make:migration add_slug_to_posts_table slug:string:nullable:unique` |
 | A use case beyond CRUD | `gok make:action Post Publish` → `modules/post/actions_publish.go` |
 | A console command | `gok make:command report:send --description="..."` |

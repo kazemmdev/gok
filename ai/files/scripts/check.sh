@@ -32,9 +32,36 @@ run_step() { # name, command
   fi
 }
 
+# name, message on failure, grep args... — fails when grep finds anything,
+# and when grep itself errors (bad regex, missing directory): a check that
+# cannot fail is worse than none. FORBID_ALLOW, a path-prefix regex, drops
+# the hits it matches.
+forbid() {
+  local name="$1" msg="$2"
+  shift 2
+  say "$name"
+  local hits rc
+  hits=$(grep -rnE "$@" 2>&1)
+  rc=$?
+  if [ "$rc" -gt 1 ]; then
+    bad "$name: grep failed"
+    printf '%s\n' "$hits"
+    return
+  fi
+  if [ -n "${FORBID_ALLOW:-}" ] && [ -n "$hits" ]; then
+    hits=$(printf '%s\n' "$hits" | grep -vE "^${FORBID_ALLOW}" || true)
+  fi
+  if [ -n "$hits" ]; then
+    bad "$msg"
+    printf '%s\n' "$hits"
+  else
+    ok "none"
+  fi
+}
+
 # bootstrap:begin — /bootstrap deletes this block once the blanks are filled.
 say "template filled in"
-hits=$(grep -rlE '\{\{[A-Z][A-Z0-9_]*\}\}' CLAUDE.md .claude docs 2>/dev/null | grep -v '.claude/commands/bootstrap.md' || true)
+hits=$(grep -rlE '\{\{[A-Z][A-Z0-9_]*\}\}' CLAUDE.md .claude docs specs 2>/dev/null | grep -v '.claude/commands/bootstrap.md' || true)
 if [ -n "$hits" ]; then
   bad "unfilled placeholders — run /bootstrap"
   printf '%s\n' "$hits"
@@ -61,14 +88,11 @@ else
   skip "no handlers yet"
 fi
 
-say "layering: schema only in database/migrations"
-hits=$(grep -rln --include='*.go' '"github.com/kazemmdev/gok/schema"' . 2>/dev/null | grep -v '^./database/migrations/' || true)
-if [ -n "$hits" ]; then
-  bad "schema used outside migrations"
-  printf '%s\n' "$hits"
-else
-  ok "schema stays in migrations"
-fi
+FORBID_ALLOW='\./database/migrations/' forbid "layering: schema only in database/migrations" \
+  "schema used outside database/migrations" \
+  --include='*.go' -e '"github.com/kazemmdev/gok/schema"' .
+
+# Add the service's own invariant checks here, in the forbid shape (/bootstrap, /retro).
 
 say "layering: modules do not import each other's internals"
 module=$(awk '/^module /{print $2; exit}' go.mod 2>/dev/null)
@@ -113,8 +137,16 @@ cap() { # file, max lines, advice
   fi
 }
 cap CLAUDE.md 150 "loaded on every request, trim it"
-cap docs/state/CURRENT.md 50 "read at every session start; move facts to GOTCHAS.md, decisions to docs/07"
-cap docs/state/LESSONS.md 30 "run /retro; promoted lessons get deleted"
+cap .claude/INDEX.md 80 "read at every task start; keep it a map, not content"
+
+say "archive files under 5 KB"
+big=0
+for f in .claude/archive/*.md; do
+  [ -f "$f" ] || continue
+  n=$(wc -c < "$f")
+  [ "$n" -le 5120 ] || { bad "$f is $n bytes — split it by area (CLAUDE.md: under 5 KB)"; big=1; }
+done
+[ "$big" -eq 0 ] && ok "all archive files fit"
 
 say "pre-commit hook installed"
 if [ "$(git config --get core.hooksPath 2>/dev/null)" = ".githooks" ]; then

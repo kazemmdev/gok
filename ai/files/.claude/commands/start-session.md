@@ -1,27 +1,26 @@
 ---
-description: Orient at the start of a session, cheaply
-allowed-tools: Read, Bash(git log:*), Bash(git status:*), Bash(git config --get core.hooksPath)
+description: Orient at the start of a session, cheaply, from git and the issue tracker
+allowed-tools: Bash(git log:*), Bash(git status:*), Bash(git branch:*), Bash(git describe:*), Bash(git config --get core.hooksPath), Bash(gh issue list:*), Bash(gh issue view:*), Bash(gh api:*)
 ---
 
-Get oriented for this session. Be frugal — the point of this command is
-that a fresh session costs less than continuing an old one.
+Get oriented. Be frugal: a fresh session is meant to cost less than continuing an old one.
 
-1. Read `docs/state/CURRENT.md`.
-2. Read `docs/state/OPEN-QUESTIONS.md` **only** if the work touches a
-   phase listed there as blocked.
-3. `git log --oneline -5`, `git status --short` and
-   `git config --get core.hooksPath`.
+1. `git branch --show-current`, `git status --short`, `git log --oneline -5`,
+   `git describe --tags --abbrev=0` (no tag yet is fine), `git config --get core.hooksPath`.
+2. If the branch names an issue (`feat/12-…`, `fix/31-…`, `chore/40-…`), read that issue's
+   title, milestone and **last comment** only: the comment holds the loose end from the
+   previous session.
+3. Otherwise, list the open milestones with their counts (`docs/agents/issue-tracker.md`
+   § Commands). The current milestone is the lowest open version. In it, find the first
+   open slice with no open blocker and no `human` label:
+   `gh issue list --milestone "<version>" --state open --json number,title,labels,body`.
 
-Then tell me, in under ten lines: current phase, what's in progress, and
-the next action.
+Then tell me, in under ten lines: version, branch, what's in progress (with the loose end if
+there is one), and the next action: the in-progress issue, or else the first unblocked slice
+of the current milestone. Issues labelled `human` are mine, not yours. If no milestone is
+open, say so and suggest `/plan`.
 
-**Do not** read the whole `docs/` tree, `docs/07-decision-log.md` in full,
-or `docs/state/GOTCHAS.md`. Load a doc only when a task actually needs it,
-per the table in `docs/00-index.md`.
+Do not read `.claude/archive/`, ADRs or specs yet. `/task` loads what the chosen issue needs.
 
-Say so in one line before anything else if either of these is true:
-
-- `core.hooksPath` is not `.githooks`: commits are not gated until
-  `bash scripts/setup-hooks.sh` runs.
-- `CURRENT.md` is over 50 lines: it is the file that makes a fresh session
-  cheap, and it only breaks that promise by growing.
+Say so in one line before anything else if `core.hooksPath` is not `.githooks`: commits are
+not gated until `bash scripts/setup-hooks.sh` runs.

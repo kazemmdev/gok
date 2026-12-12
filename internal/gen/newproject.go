@@ -81,6 +81,13 @@ func NewProject(o NewOptions) (*Writer, error) {
 		if err := writeTree(w, ai.FS, "files", d); err != nil {
 			return nil, err
 		}
+		manifest, err := newAIManifest()
+		if err != nil {
+			return nil, err
+		}
+		if err := w.Write(ai.ManifestPath, manifest); err != nil {
+			return nil, err
+		}
 		for _, sh := range []string{"scripts/check.sh", "scripts/setup-hooks.sh", ".githooks/pre-commit"} {
 			_ = os.Chmod(filepath.Join(o.Dir, sh), 0o755)
 		}
