@@ -44,6 +44,10 @@ Fields: name:type[:modifier...]
   types      string[=len] text int bigint bool decimal[=p,s] float timestamp date json uuid foreign[=table]
   modifiers  nullable unique index default=value
 
+AI setup (inside a service)
+  gok ai:update [--force]                              refresh gok's agents, commands and skills;
+                                                       files you changed are kept unless --force
+
 Run the service's own commands (proxied to ` + "`go run .`" + `)
   gok serve | migrate | migrate:rollback [--step=N] | migrate:fresh [--seed] | migrate:status
   gok db:seed [--class=Name] | route:list | key:generate | list
@@ -72,6 +76,8 @@ func run(argv []string) error {
 		return nil
 	case "new":
 		return newCommand(rest)
+	case "ai:update":
+		return aiUpdateCommand(rest)
 	}
 	if strings.HasPrefix(cmd, "make:") || cmd == "stub:publish" {
 		return makeCommand(cmd, rest)
@@ -157,6 +163,35 @@ func makeCommand(cmd string, argv []string) error {
 	}
 	if w != nil {
 		report(w)
+	}
+	return err
+}
+
+func aiUpdateCommand(argv []string) error {
+	a := parseArgs(argv)
+	p, err := gen.FindProject(".")
+	if err != nil {
+		return err
+	}
+	r, err := gen.UpdateAI(p.Root, a.bool("force"))
+	if r != nil {
+		for _, l := range []struct {
+			verb  string
+			paths []string
+		}{{"created", r.Created}, {"updated", r.Updated}, {"removed", r.Removed}} {
+			for _, f := range l.paths {
+				fmt.Println(" ", l.verb, f)
+			}
+		}
+		for _, f := range r.Kept {
+			fmt.Println("  kept   ", f, "(changed in this service; --force replaces it)")
+		}
+		for _, f := range r.Skipped {
+			fmt.Println("  skipped", f, "(deleted in this service; --force brings it back)")
+		}
+		if len(r.Created)+len(r.Updated)+len(r.Removed) == 0 && err == nil {
+			fmt.Printf("  nothing to update: %d files match gok %s\n", r.Unchanged, gok.Version)
+		}
 	}
 	return err
 }
