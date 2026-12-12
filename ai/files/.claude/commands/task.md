@@ -1,10 +1,11 @@
 ---
-description: Run one task end to end — scope check, build, test, review, commit
+description: Run one task end to end — scope check, failing tests, build, review, commit
 argument-hint: "[1|2|3 or a task description]"
 allowed-tools: Read, Edit, Grep, Glob, Agent, Bash(bash scripts/check.sh), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git checkout:*), Bash(git branch:*)
 ---
 
-Run **one** task from `docs/state/CURRENT.md` all the way to a commit.
+Run **one** task from `docs/state/CURRENT.md` all the way to a commit,
+test first: failing tests, then the code that makes them pass.
 
 Argument: `$ARGUMENTS` — which of the "Next 3 actions" to run (default 1),
 or a task description to run instead of the list.
@@ -41,11 +42,36 @@ Use the task → document table in `docs/00-index.md`. Load exactly the
 rows that match. If the task is not in the table, it probably needs no
 doc beyond `CLAUDE.md`.
 
-## 5. Build
+## 5. Tests first (red)
+
+Every task that adds or changes behaviour is built test first. A new module
+always is.
+
+Dispatch **`tester`** in **red** mode with the task statement, the docs you
+loaded and the module it touches. It writes the tests that describe the
+behaviour in `modules/<name>/<name>_test.go`: each endpoint's success status
+and payload, the validation failures, and every rule the task names (404,
+409, permissions). It runs them and reports them failing.
+
+Read the report before going on:
+
+- Each test must fail because the behaviour is missing: a compile error
+  naming the package or function still to be written, a 404 for a route that
+  does not exist yet, a wrong status or payload. A test that fails for any
+  other reason (a typo, a wrong import, a broken helper) goes back to
+  `tester`.
+- A test that already passes proves nothing about this task. Have `tester`
+  sharpen it or drop it.
+
+Skip this step only for tasks with no behaviour to test: docs, config, seed
+data. Say that you skipped it and why.
+
+## 6. Build (green)
 
 Dispatch **`builder`** with: the task statement, the docs you loaded,
-and the specific files it should touch. Pick its model with the `model`
-parameter:
+the specific files it should touch, and **the test files from step 5**.
+Its job is to make those tests pass without editing them. Pick its model
+with the `model` parameter:
 
 | Task shape | Model |
 |---|---|
@@ -63,13 +89,10 @@ re-render.
 For "where does X live" during any of this, use **`locate`**, not a
 general search — it runs on haiku for a fraction of the cost.
 
-## 6. Test
-
-If the task produced logic worth testing, dispatch **`tester`**.
-
-Worth testing: an action with real branching, a validation rule, an
-endpoint's success and failure statuses, a date or money conversion. Not
-worth testing: config, seed data, generated code nobody changed. `docs/06-testing.md` has the project's own list.
+If `builder` reports that a test is wrong, not the code, send its reason to
+`tester` and let `tester` change the test. That counts as a repair round
+(step 8). `builder` never edits the tests itself: a test rewritten by the
+code it checks stops testing anything.
 
 ## 7. Check
 
@@ -77,6 +100,9 @@ Run `bash scripts/check.sh`. `builder` should have run it already; run it
 again anyway, because "I ran it" and "it passes now" are different claims.
 
 If it fails, send it back to `builder` — this counts as a repair round.
+
+Then confirm the tests from step 5 are intact: read the test files again
+and check that nothing `tester` wrote was deleted, skipped or loosened.
 
 ## 8. Review
 

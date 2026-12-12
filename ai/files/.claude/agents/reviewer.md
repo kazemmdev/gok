@@ -42,6 +42,9 @@ The invariants no grep can check:
 - A migration whose Down does not undo its Up, or an edit to a migration that may have run.
 - A query in a loop (load the list once with `WhereIn`) or a list without `Paginate`.
 - An error swallowed or turned into a 500 where an `apperr` (404/409/422) is the truth.
+- New behaviour no test covers, or a test that was loosened, skipped or
+  deleted to let the code pass. Tests come first in this repo; code that got
+  ahead of them is a finding.
 
 ## Report
 

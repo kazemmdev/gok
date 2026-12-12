@@ -88,6 +88,7 @@ bash scripts/check.sh                   # must pass before the merge
 git checkout main && git merge --no-ff <type>/<task>
 
 gok make:module <Name> field:type[:modifier] ...   # module + migration, registered
+gok make:model <Name> field:type ... -m -c         # same, without the test (when tests came first)
 gok make:migration add_<col>_to_<table>_table <col>:<type>
 gok migrate | gok migrate:rollback | gok migrate:status | gok route:list
 go build ./... && go vet ./... && go test ./...
@@ -96,7 +97,8 @@ go build ./... && go vet ./... && go test ./...
 ## Before finishing any task
 
 1. `bash scripts/check.sh` passes.
-2. Every new endpoint has a test in its module's `<name>_test.go`, including one failure case.
+2. The tests were written first and failed first; every new endpoint has one in its
+   module's `<name>_test.go`, including one failure case.
 3. A schema change has a migration whose Down undoes its Up.
 4. `docs/state/CURRENT.md` describes reality and is under 50 lines.
 

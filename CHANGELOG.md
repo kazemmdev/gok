@@ -7,6 +7,7 @@
 - The version comes from the GitHub release gok was installed from. `gok.Version` is now a variable that includes the `v`.
 - Fix: new services require the gok release that created them. The v0.1.1 CLI still pinned v0.1.0.
 - Add CI.
+- The Claude Code setup for services builds test first: `/task` has `tester` write failing tests, then `builder` makes them pass with `gok make:model ... -m -c`.
 
 ## v0.1.1 (2026-12-10)
 

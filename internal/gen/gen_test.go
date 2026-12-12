@@ -174,3 +174,55 @@ func TestMakeAuth(t *testing.T) {
 		t.Fatalf("registered twice:\n%s\n%v", mods, migs)
 	}
 }
+
+// The service AI setup writes a module's tests first, then runs make:model -m -c,
+// which must build the rest of the module around the existing test file.
+func TestMakeModelAroundTestsWrittenFirst(t *testing.T) {
+	root := t.TempDir()
+	if _, err := NewProject(NewOptions{Dir: root, Name: "svc", Module: "example.com/svc", DB: "sqlite", Port: 8080, AI: true}); err != nil {
+		t.Fatal(err)
+	}
+	for f, want := range map[string]string{
+		".claude/commands/task.md":    "Tests first (red)",
+		".claude/agents/tester.md":    "Red: before the code exists",
+		".claude/agents/builder.md":   "make:model <Name> <fields...> -m -c",
+		"docs/06-testing.md":          "make:model <Name> <fields...> -m -c",
+		".claude/skills/gok/SKILL.md": "-m -c",
+	} {
+		b, err := os.ReadFile(filepath.Join(root, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), want) {
+			t.Fatalf("%s does not describe the test-first flow (want %q)", f, want)
+		}
+	}
+
+	test := filepath.Join(root, "modules", "post", "post_test.go")
+	written := []byte("package post_test\n\n// written first\n")
+	if err := os.MkdirAll(filepath.Dir(test), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(test, written, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	p := &Project{Root: root, Module: "example.com/svc"}
+	o := ModelOptions{Name: "Post", Fields: []Field{{Name: "title", GoName: "Title", Type: "string"}}, Migration: true, Handler: true}
+	if _, err := MakeModel(p, o); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(test); string(got) != string(written) {
+		t.Fatalf("test file changed:\n%s", got)
+	}
+	for _, f := range []string{"model.go", "dto.go", "actions.go", "handler.go", "module.go"} {
+		if _, err := os.Stat(filepath.Join(root, "modules", "post", f)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mods, _ := os.ReadFile(filepath.Join(root, "modules", "modules.go"))
+	migs, _ := os.ReadFile(filepath.Join(root, "database", "migrations", "migrations.go"))
+	if !strings.Contains(string(mods), "post.Module") || !strings.Contains(string(migs), "createPostsTable") {
+		t.Fatalf("not registered:\n%s\n%s", mods, migs)
+	}
+}

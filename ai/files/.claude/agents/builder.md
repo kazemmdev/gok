@@ -22,6 +22,23 @@ the caller — apply them. What follows is only the part that is about
   stop and ask through your report rather than guessing. One wrong
   assumption compounds through every layer above it.
 
+## Tests first
+
+The caller usually hands you failing tests written by `tester`. They are the
+specification: make them pass.
+
+- **Never edit, delete, skip or loosen those tests.** If you believe one is
+  wrong, stop and say which assertion and why in your report; the caller
+  sends it back to `tester`.
+- Write the least code that makes them pass and fits `CLAUDE.md`. Behaviour
+  no test asks for is out of scope: name it in your report instead.
+- For a new module the test file already exists, so `gok make:module` would
+  refuse to overwrite it. Generate everything else instead:
+  `gok make:model <Name> <fields...> -m -c` writes the model, DTO, actions,
+  handler and migration and registers both, without a test.
+- Run `go test ./modules/<name>/...` as you go; the tests going green is how
+  you know you are done, not a reason to stop reading them.
+
 ## Before you report done
 
 Run `bash scripts/check.sh` yourself. Not the compiler alone — the whole

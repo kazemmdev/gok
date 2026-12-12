@@ -21,8 +21,15 @@ project template for planning and building with agents:
 2. It writes `docs/01-scope.md`, `docs/03-data-model.md` and `docs/05-roadmap.md`.
    Every phase in the roadmap lists **the exact `gok make:module ...` commands** it
    will run. Then it stops for your approval.
-3. You review and commit, then `/clear` and `/task 1`. Each task builds, tests,
-   runs `check.sh`, is reviewed and is committed on its own branch.
+3. You review and commit, then `/clear` and `/task 1`. Each task is built test
+   first, on its own branch:
+   - `tester` writes the tests for the behaviour in `modules/<name>/<name>_test.go`
+     and confirms they fail because the code is missing (red);
+   - `builder` writes the code that makes them pass without touching them (green).
+     For a new module it runs `gok make:model <Name> <fields...> -m -c`, which
+     generates everything except the test file that already exists;
+   - `check.sh` runs, `reviewer` checks the diff (including that no test was
+     loosened), and the task is committed.
 
 `scripts/check.sh` runs on every commit (through `.githooks/pre-commit`). Until
 `/bootstrap` has run, it fails on purpose, with "unfilled placeholders".
