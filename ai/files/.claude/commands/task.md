@@ -1,7 +1,7 @@
 ---
 description: Run one GitHub issue end to end — scope, worktree, build test-first, check, review, my approval, commit, record
 argument-hint: "<issue number>"
-allowed-tools: Read, Edit, Grep, Glob, Agent, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(bash scripts/check.sh), Bash(bash scripts/parallel.sh:*), Bash(git worktree:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git checkout:*), Bash(git branch:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh api:*), Bash(go test:*), Bash(go build:*), Bash(go vet:*)
+allowed-tools: Read, Edit, Grep, Glob, Agent, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(bash scripts/check.sh), Bash(git fetch:*), Bash(git worktree:*), Bash(git merge-tree:*), Bash(git -C:*), Bash(cp:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git checkout:*), Bash(git branch:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh api:*), Bash(go test:*), Bash(go build:*), Bash(go vet:*)
 ---
 
 Run issue `#$ARGUMENTS` all the way to a commit. With no argument, use the next action
@@ -35,14 +35,18 @@ continue. A change of scope is `/plan`'s job, not this command's.
 Other terminals may be running other issues, so each issue is built in its own worktree.
 
 1. If this session is still in another issue's worktree, `ExitWorktree` with `keep`.
-2. `bash scripts/parallel.sh start <branch>`, the branch named per `CLAUDE.md` § Git. The last
-   line it prints is the worktree.
-3. `EnterWorktree` with that `path` (skip it if you are already there). In a monorepo, `cd` to
+2. `git fetch --prune origin`, then look for the issue's branch: `git branch -a --list '*/<n>-*'`
+   and `git worktree list`.
+   - No branch → `git worktree add --no-track -b <branch> .claude/worktrees/<n> origin/main`
+     (`main` if the local one is ahead), the branch named per `CLAUDE.md` § Git.
+   - A branch without a worktree → `git worktree add .claude/worktrees/<n> <branch>`.
+   - A worktree → use it. If it has uncommitted files, another terminal may be on this issue:
+     ask me before continuing.
+3. A new worktree has no `.env`: `cp .env` into the same folder there, if this checkout has one.
+4. `EnterWorktree` with that `path` (skip it if you are already there). In a monorepo, `cd` to
    the service's folder inside it. Every later step, agents included, works there.
-4. It printed `existing:` and the worktree has uncommitted files → another terminal may be on
-   this issue. Ask me before continuing.
-5. **Overlap.** `bash scripts/parallel.sh` lists the other issues in flight. Compare this issue
-   with each, per `docs/agents/issue-tracker.md` § Running in parallel. On an overlap, **stop**:
+5. **Overlap.** Compare this issue with every other issue in flight, per
+   `docs/agents/issue-tracker.md` § Running in parallel. On an overlap, **stop**:
    name the issue and the shared path, and offer an issue that can run now. If the worktree is
    new, undo it: `ExitWorktree` with `keep`, `git worktree remove <path>`, `git branch -d <branch>`.
 
@@ -115,8 +119,8 @@ smaller). It closes or comments on the issue, and closes the phase when its last
 
 ## 12. Stop
 
-Run `bash scripts/parallel.sh` once more, then `ExitWorktree` with `keep`.
+Test-merge each branch in flight (§ Running in parallel), then `ExitWorktree` with `keep`.
 
 Tell me in a few lines: what was done, the branch and sha, what is left open, and that it is
-safe to `/clear`. For each `CONFLICT` with another branch, name the files and say: merge one
+safe to `/clear`. For each conflict with another branch, name the files and say: merge one
 pull request, then run `/sync <n>` for the other.

@@ -106,7 +106,7 @@ Everything else: decide it and state the assumption in your summary.
 ## Git
 
 Every branch belongs to one issue and is built in its own worktree (`.claude/worktrees/<n>`,
-made by `scripts/parallel.sh`), cut from `main`: `feat/<n>-<short-title>`,
+made by `/task`), cut from `main`: `feat/<n>-<short-title>`,
 `fix/<n>-<short-title>` for a `bug`, `chore/<n>-<short-title>` for tooling and docs.
 `<short-title>` is a few kebab-case words from the issue title. Commit subjects use a
 conventional prefix and reference the issue: `feat(post): publish a draft (#12)`.

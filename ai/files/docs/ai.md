@@ -49,16 +49,15 @@ its last issue closes.
 
 ## Several tasks at once
 
-`bash scripts/parallel.sh open` opens one VS Code window for all tasks. In it, open a terminal
-per issue (choose "main checkout" when VS Code asks for the folder):
+Open a terminal per issue, each in the service folder:
 
 ```
 terminal 1:  claude → /task 10
 terminal 2:  claude → /task 12
 ```
 
-- **Watch.** Each task appears as its own folder (`#10 create-order`), and Source Control lists
-  its changes separately, updated as the agent writes. Click a file there to see its diff.
+- **Watch.** Open `.claude/worktrees/10` in your editor to see the task's code and its changes
+  as the agent writes them.
 - **Switch.** Click the other terminal to answer a question. A paused task waits for you; the
   other one keeps running.
 - **Edit.** Change any file in a task's folder and save. The agent keeps your edits. To ask for
@@ -71,11 +70,11 @@ What keeps the tasks apart:
 - Each gets its own folder and branch, so they cannot overwrite each other's files.
 - Before building, `/task` compares its issue with the ones in flight: their `Touches:` lines
   and the files they changed. On an overlap it stops and names an issue that can run instead.
-- `bash scripts/parallel.sh` shows what is in flight and which branches would conflict.
+- When a task finishes, it test-merges the other branches and names any files that conflict.
 - Two new modules both add a line to `modules/modules.go`, so the second pull request can
   still conflict there. After the first one merges, run `/sync 12`, then push.
 - An issue blocked by #10 can start once #10 is merged to `main`, not only closed.
-- `bash scripts/parallel.sh clean` removes the worktrees of merged branches.
+- After a branch is merged, remove its folder: `git worktree remove .claude/worktrees/10`.
 
 Each worktree starts with a copy of your `.env`. Tests use in-memory SQLite and stay separate.
 With a MySQL or Postgres `.env`, the worktrees share that database: set another `DB_DATABASE`

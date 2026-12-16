@@ -2,11 +2,10 @@
 
 ## Unreleased
 
-- Run several `/task` sessions at once: each issue gets its own worktree, and `/task` stops when its issue overlaps one in flight. Issues have a `Touches:` line, `scripts/parallel.sh` predicts conflicts, and `/sync <n>` updates a branch after another one merged.
-- `bash scripts/parallel.sh open` shows every running task in one VS Code window, each as a folder with its own changes.
+- Run several `/task` sessions at once: each issue gets its own worktree, and `/task` stops when its issue overlaps one in flight. Issues have a `Touches:` line, `/task` test-merges the other branches when it finishes, and `/sync <n>` updates a branch after another one merged.
 - `/task` asks for your approval before it commits, and keeps edits you make while it works.
 - `/task` starts a blocked issue only once its blocker is merged to `main`, not only closed.
-- Existing services get this with `gok ai:update`, plus two manual edits to `scripts/check.sh`, which the service owns. Without them, checks in the main checkout also scan the worktrees: in `LINT_CMD`, pipe `gofmt -l .` through `grep -v "^\.claude/"`; in `forbid`, add `--exclude-dir=.claude` to the `grep`.
+- Existing services get this with `gok ai:update`, plus a `.claude/worktrees/` line in `.gitignore` and two manual edits to `scripts/check.sh`, which the service owns. Without the edits, checks in the main checkout also scan the worktrees: in `LINT_CMD`, pipe `gofmt -l .` through `grep -v "^\.claude/"`; in `forbid`, add `--exclude-dir=.claude` to the `grep`.
 - `/plan` and `/bootstrap` ask exact questions, one decision each, and read the answers back for confirmation before drafting.
 - The AI setup plans fewer, shorter issues: one for a small feature, a phase with 2–4 slices for a larger one, with length limits in `docs/agents/issue-tracker.md`. Existing services get this with `gok ai:update`.
 

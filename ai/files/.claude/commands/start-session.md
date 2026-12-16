@@ -1,13 +1,13 @@
 ---
 description: Orient at the start of a session, cheaply, from git and the issue tracker
-allowed-tools: Bash(git log:*), Bash(git status:*), Bash(git branch:*), Bash(git describe:*), Bash(git config --get core.hooksPath), Bash(bash scripts/parallel.sh), Bash(gh issue list:*), Bash(gh issue view:*), Bash(gh api:*)
+allowed-tools: Bash(git log:*), Bash(git status:*), Bash(git branch:*), Bash(git describe:*), Bash(git config --get core.hooksPath), Bash(git fetch:*), Bash(git worktree:*), Bash(git merge-tree:*), Bash(git -C:*), Bash(gh issue list:*), Bash(gh issue view:*), Bash(gh api:*)
 ---
 
 Get oriented. Be frugal: a fresh session is meant to cost less than continuing an old one.
 
 1. `git branch --show-current`, `git status --short`, `git log --oneline -5`,
    `git describe --tags --abbrev=0` (no tag yet is fine), `git config --get core.hooksPath`,
-   `bash scripts/parallel.sh` (the issues in flight, each in its own worktree).
+   and the issues in flight (`docs/agents/issue-tracker.md` § Running in parallel).
 2. For each issue in flight, and the one the current branch names (`feat/12-…`, `fix/31-…`,
    `chore/40-…`), read the title, state, milestone and **last comment** only: the comment holds
    the loose end from the previous session. Closed → it waits for its pull request to merge.

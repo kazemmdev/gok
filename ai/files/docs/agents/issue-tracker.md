@@ -85,13 +85,18 @@ issues may run together when they do not **overlap**.
 
 - They overlap when both change the same path: the same module, the same file in `shared/` or
   `config/`, or the same table. One also overlaps another when it needs code the other adds.
-- What an issue changes is its `Touches:` line plus the files `bash scripts/parallel.sh` shows
-  for its branch. With no `Touches:` line, work it out from the issue and the code.
+- **In flight**: an issue whose branch is not on `main` yet, also after the issue is closed.
+  After `git fetch --prune origin`, list them with `git worktree list` and
+  `git branch -a --no-merged origin/main --list '*/[0-9]*'`. A squash-merged branch still shows
+  there; § Commands, "Blocking" tells whether its commit is on `main`.
+- What an issue changes is its `Touches:` line plus the files of its branch:
+  `git diff --name-only origin/main...<branch>` and `git -C <worktree> status --short`. With no `Touches:` line, work it out from the issue and the code.
 - Files both sides only **add to** are not an overlap: the `All` lists (`modules/modules.go`,
   `database/migrations/migrations.go`, `database/seeders/seeders.go`, `commands/commands.go`),
   `go.mod`, `go.sum`, `.env.example`. Git may still report a conflict there when the second
   branch merges; `/sync <n>` resolves it by keeping both sides.
-- An issue stays in flight until its branch is on `main`, also after the issue is closed.
+- **Test-merge**: `git merge-tree --write-tree --name-only --no-messages HEAD <branch>` changes
+  nothing; exit code 1 means a conflict, and it names the files (git 2.38+).
 
 ## Commands
 

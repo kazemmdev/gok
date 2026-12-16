@@ -18,7 +18,7 @@ of this guide in `docs/ai.md`.
 | `.claude/agents/`                      | `planner`, `builder`, `tester`, `reviewer`, `scribe`, `locate`     | gok     |
 | `.claude/skills/`                      | `gok` (the cheat sheet) and `writing-for-agents` (how to write any doc) | gok |
 | `docs/agents/issue-tracker.md`         | the shape of the plan, the `gh` commands, the labels               | gok     |
-| `docs/ai.md`, `.githooks/`, `scripts/setup-hooks.sh`, `scripts/parallel.sh` | the human guide, the pre-commit hook, one worktree per issue | gok     |
+| `docs/ai.md`, `.githooks/`, `scripts/setup-hooks.sh` | the human guide and the pre-commit hook              | gok     |
 
 Files marked **gok** are refreshed by `gok ai:update`; files marked **service** belong to the
 service once written.
@@ -86,10 +86,9 @@ current milestone, makes a worktree in `.claude/worktrees/41` on branch `feat/41
 
 ## Several tasks at once
 
-`bash scripts/parallel.sh open` opens one VS Code window for all tasks. Run `/task 10` in one of
-its terminals and `/task 12` in another. Each works in its own worktree and branch, and shows up
-as its own folder with its own list of changes in Source Control. Switch terminals to answer a
-paused task, edit its files yourself if you want, and approve each one before it commits.
+Run `/task 10` in one terminal and `/task 12` in another. Each works in its own worktree
+(`.claude/worktrees/10`) and branch. Switch terminals to answer a paused task, edit its files
+yourself if you want, and approve each one before it commits.
 
 Three things keep them from conflicting on GitHub:
 
@@ -97,13 +96,13 @@ Three things keep them from conflicting on GitHub:
    `Blocked by:` between slices that overlap and says which can run at the same time.
 2. **Before building.** `/task` compares its issue with every unmerged issue branch, local or
    on `origin`, and stops on an overlap.
-3. **Before merging.** `bash scripts/parallel.sh` test-merges the branches and lists conflicts.
+3. **Before merging.** A finished task test-merges the other branches and lists conflicts.
    Two new modules both add a line to `modules/modules.go`, so one can remain there: merge one
    pull request, run `/sync 12`, then push the other.
 
 A blocked issue starts once its blocker is merged to `main`, not only closed, because new
-branches start from `main`. `bash scripts/parallel.sh clean` removes worktrees of merged
-branches. Worktrees copy your `.env`, so with MySQL or Postgres they share one database unless
+branches start from `main`. After a merge, remove the folder with
+`git worktree remove .claude/worktrees/10`. Worktrees copy your `.env`, so with MySQL or Postgres they share one database unless
 you change `DB_DATABASE`.
 
 ## New features and changes: `/plan`
