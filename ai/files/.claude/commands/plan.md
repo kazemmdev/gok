@@ -70,5 +70,5 @@ Done when every item of the approved draft maps to a real issue number or a reco
 
 ## 5. Report
 
-The milestone, each issue number with its title, the changes made, and the first slice to run
-with `/task <n>`. If you edited files in step 4, say which; do not commit them unless I ask.
+The milestone, each issue number with its title, the changes made, the first slice to run
+with `/task <n>`, and which slices can run at the same time in other terminals. If you edited files in step 4, say which; do not commit them unless I ask.

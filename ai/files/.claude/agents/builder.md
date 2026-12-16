@@ -18,6 +18,9 @@ being the implementing agent.
 - If the task is ambiguous in a way that changes the shape of the code, stop and ask in your
   report. One wrong assumption compounds through every layer above it.
 
+- The owner may edit the same files while you work. Read a file again before you edit it, keep
+  changes you did not make, and list them in your report.
+
 ## Test-first: red → green
 
 Read `docs/agents/testing.md` before the first test. Then:

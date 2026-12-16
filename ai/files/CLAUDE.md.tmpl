@@ -73,7 +73,8 @@ Request → `handler.go` → `actions.go` → `orm` → database. Each layer onl
 | ---------------- | ---------------------------------------------------------------- |
 | `/start-session` | First thing in a fresh session                                   |
 | `/plan <idea>`   | A new feature, a new version, or a change to the current plan    |
-| `/task <n>`      | One issue end to end: scope, build test-first, review, commit    |
+| `/task <n>`      | One issue end to end: build test-first, review, approval, commit |
+| `/sync <n>`      | Another branch merged first: bring this one up to date with main |
 | `/check`         | Run `scripts/check.sh`                                           |
 | `/end-session`   | Before `/clear`: progress goes on the issue                      |
 | `/retro`         | Weekly: turn `lesson` issues into checks                         |
@@ -104,7 +105,8 @@ Everything else: decide it and state the assumption in your summary.
 
 ## Git
 
-Every branch belongs to one issue, cut from `main`: `feat/<n>-<short-title>`,
+Every branch belongs to one issue and is built in its own worktree (`.claude/worktrees/<n>`,
+made by `scripts/parallel.sh`), cut from `main`: `feat/<n>-<short-title>`,
 `fix/<n>-<short-title>` for a `bug`, `chore/<n>-<short-title>` for tooling and docs.
 `<short-title>` is a few kebab-case words from the issue title. Commit subjects use a
 conventional prefix and reference the issue: `feat(post): publish a draft (#12)`.

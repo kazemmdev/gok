@@ -48,7 +48,8 @@ Done when every item below has an answer in the draft:
    to it.
 4. **Slices.** The fewest that § How many issues allows, each written per § Writing an issue,
    with acceptance lines a test can check (status codes, payload fields, rules), one `area:*`
-   label, and `Blocked by:` where order matters. Mark `ready-for-agent` only when no product question is open on it.
+   label, a `Touches:` line, and `Blocked by:` where order matters or two slices overlap
+   (§ Running in parallel). Prefer a cut whose slices do not overlap. Mark `ready-for-agent` only when no product question is open on it.
 5. **Questions.** Anything the answers leave open that changes the shape of the work: one
    line each, exact, with your recommended answer. Deferred ones go on a `human` issue.
 
@@ -64,10 +65,11 @@ Milestone: v0.3.0 (new) — "Orders: customers can place and cancel orders"
 
 P4 · Orders  [phase, v0.3.0]
   Goal / Generators / Exit criteria (as in the phase body)
-  #new-1 Create an order          area:data · ready-for-agent
+  #new-1 Create an order          area:data · ready-for-agent · Touches: modules/order
          Acceptance: ...
-  #new-2 Cancel an order          area:data · Blocked by: #new-1
+  #new-2 Cancel an order          area:data · Blocked by: #new-1 · Touches: modules/order
          Acceptance: ...
+  Can run at the same time: none
 
 Changes to open issues
   #17 add acceptance line "..."   (why)

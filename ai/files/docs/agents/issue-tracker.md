@@ -62,6 +62,7 @@ One or two sentences: what a caller can do when this phase is done.
 
 ```markdown
 Blocked by: #<n>          (only if it is; omit otherwise)
+Touches: modules/order    (folders or files it changes, comma-separated)
 
 ## What
 One or two sentences: the behaviour, in the caller's terms.
@@ -76,6 +77,21 @@ One or two sentences: the behaviour, in the caller's terms.
 ```
 
 Order slices so a parent entity is generated before anything with a foreign key to it.
+
+## Running in parallel
+
+Each `/task` runs in its own worktree, so several can run at once in separate terminals. Two
+issues may run together when they do not **overlap**.
+
+- They overlap when both change the same path: the same module, the same file in `shared/` or
+  `config/`, or the same table. One also overlaps another when it needs code the other adds.
+- What an issue changes is its `Touches:` line plus the files `bash scripts/parallel.sh` shows
+  for its branch. With no `Touches:` line, work it out from the issue and the code.
+- Files both sides only **add to** are not an overlap: the `All` lists (`modules/modules.go`,
+  `database/migrations/migrations.go`, `database/seeders/seeders.go`, `commands/commands.go`),
+  `go.mod`, `go.sum`, `.env.example`. Git may still report a conflict there when the second
+  branch merges; `/sync <n>` resolves it by keeping both sides.
+- An issue stays in flight until its branch is on `main`, also after the issue is closed.
 
 ## Commands
 
@@ -97,7 +113,9 @@ Order slices so a parent entity is generated before anything with a foreign key 
   `gh api -X POST repos/{owner}/{repo}/issues/<parent>/sub_issues -F sub_issue_id=<id>`.
   List with `gh api repos/{owner}/{repo}/issues/<parent>/sub_issues --jq '.[] | "\(.number) \(.state) \(.title)"'`.
 - **Blocking**: `Blocked by: #<n>` as the first line of the body. An issue is unblocked when
-  every blocker is closed.
+  every blocker is closed **and** its code is on the main branch, because new branches start
+  there: `git log --oneline --grep '(#<n>)' origin/main` (`main` if the local one is ahead)
+  finds its commit. Closed but not there → its pull request has to merge first.
 - **Labels**: `gh label create <name> --color <hex> --description "..." --force`.
 
 ## Labels
