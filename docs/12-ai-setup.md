@@ -48,7 +48,8 @@ Run `claude` in the service, then `/bootstrap`. It runs once:
    the repo and that issues are on.
 2. **Interviews you** about the purpose and boundary of the service, its features, entities and
    fields, databases, who may call what, invariants, the first versions, and what is out of
-   scope. It keeps asking until each answer is concrete enough to test.
+   scope. It keeps asking until each answer is concrete enough to test, then reads the answers
+   back for you to confirm.
 3. **Fills the blanks** in `CLAUDE.md`, `specs/mission.md`, `.claude/archive/` and
    `docs/agents/testing.md`, and writes an ADR for each choice with real alternatives.
 4. **Drafts the plan** with the `planner` agent: one milestone per version, phases with their
@@ -84,12 +85,18 @@ current milestone, cuts `feat/41-…`, then:
 
 ## New features and changes: `/plan`
 
-`/plan add refunds to orders` interviews you about the feature, then the `planner` agent
+`/plan add refunds to orders` asks exact questions about the feature, one decision each, and
+reads its understanding back for you to confirm. Then the `planner` agent
 reads the open milestones and phases and proposes where it goes: new slices in an open phase,
 a new phase in the current milestone, a new version, or changes to open issues (new
 acceptance lines, a move to another milestone, closing what it replaces). A request listed as
 out of scope in `specs/mission.md` is refused until you change the mission. Nothing is
 created until you approve.
+
+Plans stay small. A feature that fits one session is one issue; a larger one is a phase with
+2–4 slices, where a module's migration, validation and tests are part of its slice. Each issue
+reads in 30 seconds: a short title, one or two sentences, 3–6 acceptance lines. The limits are
+in `docs/agents/issue-tracker.md`.
 
 ## Commands
 

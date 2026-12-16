@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `/plan` and `/bootstrap` ask exact questions, one decision each, and read the answers back for confirmation before drafting.
+- The AI setup plans fewer, shorter issues: one for a small feature, a phase with 2–4 slices for a larger one, with length limits in `docs/agents/issue-tracker.md`. Existing services get this with `gok ai:update`.
+
 ## v0.1.3 (2026-12-12)
 
 - The Claude Code setup for services plans in GitHub Issues: versions are milestones, phases are parent issues, slices are sub-issues. The `docs/state/` files and numbered planning docs are gone; knowledge lives in `.claude/archive/`, `specs/mission.md` and `docs/adr/`.
