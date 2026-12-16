@@ -14,11 +14,11 @@ of this guide in `docs/ai.md`.
 | `docs/adr/`                            | one file per decision                                              | service |
 | `docs/agents/testing.md`               | required coverage and how a good test looks                        | service |
 | `scripts/check.sh`, `.claude/settings.json` | the commit gate (build, gofmt + vet, layering greps, caps, tests) and permissions | service |
-| `.claude/commands/`                    | `/bootstrap`, `/start-session`, `/plan`, `/task`, `/check`, `/end-session`, `/retro` | gok |
+| `.claude/commands/`                    | `/bootstrap`, `/start-session`, `/plan`, `/task`, `/sync`, `/check`, `/end-session`, `/retro` | gok |
 | `.claude/agents/`                      | `planner`, `builder`, `tester`, `reviewer`, `scribe`, `locate`     | gok     |
 | `.claude/skills/`                      | `gok` (the cheat sheet) and `writing-for-agents` (how to write any doc) | gok |
 | `docs/agents/issue-tracker.md`         | the shape of the plan, the `gh` commands, the labels               | gok     |
-| `docs/ai.md`, `.githooks/`, `scripts/setup-hooks.sh` | the human guide and the pre-commit hook              | gok     |
+| `docs/ai.md`, `.githooks/`, `scripts/setup-hooks.sh`, `scripts/parallel.sh` | the human guide, the pre-commit hook, one worktree per issue | gok     |
 
 Files marked **gok** are refreshed by `gok ai:update`; files marked **service** belong to the
 service once written.
@@ -72,16 +72,39 @@ Until `/bootstrap` has run, `check.sh` fails on purpose with "unfilled placehold
 ```
 
 `/task` reads the issue and only the docs it needs, checks the issue is unblocked and in the
-current milestone, cuts `feat/41-…`, then:
+current milestone, makes a worktree in `.claude/worktrees/41` on branch `feat/41-…`, then:
 
 - `builder` builds it red → green at named seams. For a new module it writes
   `modules/<name>/<name>_test.go` first, then `gok make:model <Name> <fields...> -m -c`
   generates everything else around the test;
 - `tester` adds a second pass when the diff touches required coverage;
 - `check.sh` runs, `reviewer` checks the diff against the issue and the rules (at most two
-  repair rounds), and the change is committed with `(#41)` in the subject;
+  repair rounds). Then `/task` shows you the result and waits: you approve, or change something.
+  Only after you approve is it committed, with `(#41)` in the subject;
 - `scribe` closes the issue with what shipped and how it was verified, and closes the phase
   when its last slice closes. Nothing is pushed; that stays yours.
+
+## Several tasks at once
+
+`bash scripts/parallel.sh open` opens one VS Code window for all tasks. Run `/task 10` in one of
+its terminals and `/task 12` in another. Each works in its own worktree and branch, and shows up
+as its own folder with its own list of changes in Source Control. Switch terminals to answer a
+paused task, edit its files yourself if you want, and approve each one before it commits.
+
+Three things keep them from conflicting on GitHub:
+
+1. **Planning.** Every slice has a `Touches:` line with the paths it changes. `planner` puts
+   `Blocked by:` between slices that overlap and says which can run at the same time.
+2. **Before building.** `/task` compares its issue with every unmerged issue branch, local or
+   on `origin`, and stops on an overlap.
+3. **Before merging.** `bash scripts/parallel.sh` test-merges the branches and lists conflicts.
+   Two new modules both add a line to `modules/modules.go`, so one can remain there: merge one
+   pull request, run `/sync 12`, then push the other.
+
+A blocked issue starts once its blocker is merged to `main`, not only closed, because new
+branches start from `main`. `bash scripts/parallel.sh clean` removes worktrees of merged
+branches. Worktrees copy your `.env`, so with MySQL or Postgres they share one database unless
+you change `DB_DATABASE`.
 
 ## New features and changes: `/plan`
 
@@ -105,7 +128,8 @@ in `docs/agents/issue-tracker.md`.
 | `/bootstrap`     | One-time: GitHub, interview, plan as milestones and issues; deletes itself |
 | `/start-session` | Reads git and the tracker; names the in-progress issue or next slice  |
 | `/plan <idea>`   | Interview, draft with `planner`, create the issues after approval     |
-| `/task <n>`      | One issue end to end, committed                                       |
+| `/task <n>`      | One issue end to end, committed after you approve                     |
+| `/sync <n>`      | Merges the latest main into an issue's branch before you push it      |
 | `/check`         | Runs `scripts/check.sh`, reports only failures                        |
 | `/end-session`   | A progress comment on the issue, so the next session starts clean     |
 | `/retro`         | Turns `lesson` issues into checks or rules, then closes them          |
