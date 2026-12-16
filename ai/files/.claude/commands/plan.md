@@ -10,8 +10,22 @@ With no argument, ask me what I want to add or change.
 ## 1. Interview
 
 Look first: `specs/mission.md` and the open milestones (`docs/agents/issue-tracker.md`
-§ Commands). Then ask with `AskUserQuestion`, at most four questions per batch, your
-recommendation first. Skip what the request already answers; confirm what you only inferred.
+§ Commands), and the module the request touches, if it exists. Then ask with
+`AskUserQuestion`, at most four questions per batch, your recommendation first.
+
+**How to ask.** Every question:
+
+- settles one decision, and its answer would change an issue; skip what the request or the
+  code already answers, and confirm what you only inferred;
+- is exact: it names the entity, field, endpoint or caller. "Can a customer cancel an order
+  after it is paid?", where "How should cancelling work?" would be too open;
+- offers options that are concrete outcomes, each saying what happens: "Refuse with 409",
+  "Cancel and refund";
+- uses short, plain words.
+
+A vague answer ("the usual", "handle errors") gets one follow-up with a concrete example.
+
+**What to cover**, only where it applies:
 
 - **Who and why**: which caller needs this, and what can it do afterwards that it cannot now?
 - **Shape**: the entities and fields it adds or changes (types, required, unique, defaults),
@@ -21,18 +35,22 @@ recommendation first. Skip what the request already answers; confirm what you on
   planned? Does it replace or reorder anything?
 - **Out of scope**: what this explicitly does not include.
 
-Done when every question the planner's § Decide needs is answered or marked `TBD` by me.
-Write down no answer I did not give.
+Then read it back in at most eight short lines: what gets built, the rules, what is out of
+scope, any `TBD`. Ask me if it is right, and correct it until I say yes.
+
+Done when I confirmed the read-back and every question the planner's § Decide needs is answered
+or marked `TBD` by me. Write down no answer I did not give.
 
 ## 2. Draft
 
-Dispatch **`planner`** with the request and the answers verbatim. Read its draft. If it reports
-a conflict with `specs/mission.md` or an ADR, show me the conflict and stop: moving the line is
-my decision, and editing the mission is a separate request.
+Dispatch **`planner`** with the request, the answers verbatim and the confirmed read-back.
+Check its draft against `issue-tracker.md` § How many issues and § Writing an issue, and trim
+what exceeds them. If it reports a conflict with `specs/mission.md` or an ADR, show me the
+conflict and stop: moving the line is my decision, and editing the mission is a separate request.
 
 ## 3. Approve
 
-Show me the draft as the planner wrote it, then ask: approve, change, or drop. Loop on changes
+Show me the draft with its issue count, then ask: approve, change, or drop. Loop on changes
 (re-dispatch `planner` when the placement changes; edit the draft yourself for wording).
 
 ## 4. Create
@@ -42,15 +60,15 @@ Only after I approve, in this order, with the commands in `docs/agents/issue-tra
 1. The milestone, if new.
 2. Any new `area:*` label, and its archive file `.claude/archive/<area>.md` with a one-line
    purpose plus a row in `.claude/INDEX.md`.
-3. Each phase parent issue, then each slice, linking every slice as a sub-issue of its phase.
+3. Each phase parent issue, then each slice, linked as a sub-issue of its phase if it has one.
    Replace the draft's `#new-1` references with the real numbers in `Blocked by:` lines.
 4. The changes to open issues, each with a comment saying what changed and why
    (`Decision (owner, YYYY-MM-DD): …`).
-5. A `human` issue for each question I deferred.
+5. The questions I deferred, as `human` issues (`issue-tracker.md` § What goes where).
 
 Done when every item of the approved draft maps to a real issue number or a recorded change.
 
 ## 5. Report
 
-The milestone, each issue number with its title, the changes made, and the first slice to run
-with `/task <n>`. If you edited files in step 4, say which; do not commit them unless I ask.
+The milestone, each issue number with its title, the changes made, the first slice to run
+with `/task <n>`, and which slices can run at the same time in other terminals. If you edited files in step 4, say which; do not commit them unless I ask.

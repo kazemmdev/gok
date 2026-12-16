@@ -70,7 +70,10 @@
       "Bash(gh api --method DELETE:*)",
       "Read(./.env)",
       "Edit(./.env)",
-      "Write(./.env)"
+      "Write(./.env)",
+      "Read(./.claude/worktrees/**/.env)",
+      "Edit(./.claude/worktrees/**/.env)",
+      "Write(./.claude/worktrees/**/.env)"
     ]
   }
 }

@@ -28,9 +28,9 @@ HTTP request
 
 ## Planning rule
 
-A version is a milestone; a phase is a parent issue that ships in one milestone; a slice is a
-sub-issue small enough for one `/task` session. A phase lists its generator commands. Build
-nothing ahead of its milestone.
+A version is a milestone; a phase is a parent issue that ships in one milestone; a slice is an
+issue small enough for one `/task` session, under a phase unless it is the whole feature. A
+phase lists its generator commands. Build nothing ahead of its milestone.
 
 ## Verification
 

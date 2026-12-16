@@ -5,4 +5,5 @@
 *.db
 *.db-shm
 *.db-wal
+.claude/worktrees/
 .DS_Store

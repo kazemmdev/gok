@@ -38,7 +38,8 @@ Treat what exists as evidence. Read nothing else yet.
 ## 3. Interview
 
 Use `AskUserQuestion` in batches of at most four, your recommendation first. Skip what step 2
-answered for certain; confirm what you only inferred. Use plain chat for open questions, one
+answered for certain; confirm what you only inferred. Word every question per
+`.claude/commands/plan.md` § Interview, "How to ask". Use plain chat for open questions, one
 at a time. Ask follow-ups until each answer is concrete enough to write an acceptance line
 from; an answer like "manage orders" is not yet one.
 
@@ -61,8 +62,11 @@ from; an answer like "manage orders" is not yet one.
    in the next two or three versions.
 8. **Out of scope**: what this service will explicitly not do.
 
-Write down no answer I did not give. Where I do not know yet, write `TBD`; it becomes a
+Write down no answer I did not give. Where I do not know yet, write `TBD`; it goes on a
 `human` issue in step 6.
+
+Done when you have read the answers back, one or two short lines per topic, and I confirmed
+them.
 
 ## 4. Fill the blanks
 
@@ -88,7 +92,8 @@ list what step 2 found). Ask for one milestone per version from question 7, phas
 from `P1`, and slices for at least the first milestone; later milestones may stay at phase
 level with a note that `/plan` will slice them.
 
-Show me the draft and ask: approve, change, or reject. Loop until I approve.
+Trim the draft to `docs/agents/issue-tracker.md` § How many issues and § Writing an issue. Show
+it to me with its issue count and ask: approve, change, or reject. Loop until I approve.
 
 ## 6. Create the plan on GitHub
 
@@ -98,9 +103,9 @@ With the commands in `docs/agents/issue-tracker.md`, in this order:
    `follow-up` fbca04, `human` b60205, `lesson` c5def5, and one `area:<name>` 1d76db per area
    (`area:data` at least).
 2. The milestones, in version order.
-3. Each phase parent issue, then its slices, each linked as a sub-issue. Real numbers replace
-   the draft's placeholders in `Blocked by:` lines.
-4. A `human` issue for each `TBD`.
+3. Each phase parent issue, then each slice, linked as a sub-issue of its phase if it has one.
+   Real numbers replace the draft's placeholders in `Blocked by:` lines.
+4. Every `TBD`, on `human` issues (`issue-tracker.md` § What goes where).
 
 Done when every item of the approved draft has an issue number.
 

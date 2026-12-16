@@ -6,8 +6,8 @@ Read in this order before changing code, and only what the ticket needs.
 
 1. [`archive/overview.md`](archive/overview.md): what this service is and the boundaries that
    constrain every change.
-2. The ticket: `gh issue view <n> --comments`, and its parent `phase` issue. Its `area:*` label
-   names the one archive file to read next.
+2. The ticket: `gh issue view <n> --comments`, and its parent `phase` issue if any. Its
+   `area:*` label names the one archive file to read next.
 
 Where things stand: the open issues in the current milestone, never a file.
 

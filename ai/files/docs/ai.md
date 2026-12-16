@@ -39,12 +39,47 @@ Progress, decisions and what shipped are issue comments. There are no state file
 ```
 claude
 /start-session          where things stand and the next unblocked slice
-/task 41                one issue: branch, tests first, build, check, review, commit
+/task 41                one issue: tests first, build, check, review, your approval, commit
 /clear                  always, after each task
 ```
 
-`/task` never pushes. Push and open PRs yourself; close the milestone and tag the release when
+`/task` works in `.claude/worktrees/<n>` on its own branch; your checkout stays as it is. It
+never pushes. Push and open PRs yourself; close the milestone and tag the release when
 its last issue closes.
+
+## Several tasks at once
+
+Open a terminal per issue, each in the service folder:
+
+```
+terminal 1:  claude → /task 10
+terminal 2:  claude → /task 12
+```
+
+- **Watch.** Open `.claude/worktrees/10` in your editor to see the task's code and its changes
+  as the agent writes them.
+- **Switch.** Click the other terminal to answer a question. A paused task waits for you; the
+  other one keeps running.
+- **Edit.** Change any file in a task's folder and save. The agent keeps your edits. To ask for
+  something instead, type it in that task's terminal.
+- **Confirm.** `/task` stops before it commits and asks you: Commit or Change something. Nothing
+  is committed until you choose Commit.
+
+What keeps the tasks apart:
+
+- Each gets its own folder and branch, so they cannot overwrite each other's files.
+- Before building, `/task` compares its issue with the ones in flight: their `Touches:` lines
+  and the files they changed. On an overlap it stops and names an issue that can run instead.
+- When a task finishes, it test-merges the other branches and names any files that conflict.
+- Two new modules both add a line to `modules/modules.go`, so the second pull request can
+  still conflict there. After the first one merges, run `/sync 12`, then push.
+- An issue blocked by #10 can start once #10 is merged to `main`, not only closed.
+- After a branch is merged, remove its folder: `git worktree remove .claude/worktrees/10`.
+
+Each worktree starts with a copy of your `.env`. Tests use in-memory SQLite and stay separate.
+With a MySQL or Postgres `.env`, the worktrees share that database: set another `DB_DATABASE`
+in a worktree's `.env` before running migrations there. To serve two at once, change
+`HTTP_PORT` too.
 
 ## Commands
 
@@ -53,7 +88,8 @@ its last issue closes.
 | `/bootstrap`     | One-time setup: GitHub, interview, plan as milestones and issues. Deletes itself. |
 | `/start-session` | Reads git and the tracker; names the in-progress issue or the next slice     |
 | `/plan <idea>`   | Interviews you about a new feature or a change, drafts where it fits (open phase, current milestone, a new version, or changes to open issues), and creates the issues after you approve |
-| `/task <n>`      | Runs one issue end to end and commits it                                     |
+| `/task <n>`      | Runs one issue end to end and commits it after you approve                   |
+| `/sync <n>`      | Merges the latest main into an issue's branch, so its pull request merges cleanly |
 | `/check`         | Runs `scripts/check.sh` and reports only failures                            |
 | `/end-session`   | Leaves a progress comment on the issue so the next session starts clean      |
 | `/retro`         | Weekly: turns `lesson` issues into checks or rules, then closes them         |
@@ -71,9 +107,12 @@ its last issue closes.
 
 ## A new feature or a change of plan
 
-Run `/plan` with one sentence. It asks what it needs, the `planner` agent proposes where the
-work goes and which open issues change, and nothing is created until you approve. A request
-listed as out of scope in `specs/mission.md` is refused until you move it there yourself.
+Run `/plan` with one sentence. It asks exact questions, one decision each, and reads its
+understanding back for you to confirm. Then the `planner` agent proposes where the work
+goes and which open issues change, and nothing is created until you approve. It plans as few
+issues as it can (one for a small feature, a phase with 2–4 slices for a larger one) and keeps
+each short enough to read in 30 seconds. A request listed as out of scope in
+`specs/mission.md` is refused until you move it there yourself.
 
 ## Where knowledge goes
 
