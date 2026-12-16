@@ -28,7 +28,7 @@ const ManifestPath = ".claude/gok-ai.json"
 // managedDirs and managedFiles list what gok owns, relative to the service root.
 var (
 	managedDirs  = []string{".claude/agents/", ".claude/commands/", ".claude/skills/", ".githooks/"}
-	managedFiles = []string{"scripts/setup-hooks.sh", "docs/ai.md", "docs/agents/issue-tracker.md"}
+	managedFiles = []string{"scripts/setup-hooks.sh", "scripts/parallel.sh", "docs/ai.md", "docs/agents/issue-tracker.md"}
 )
 
 // Bootstrap is the one-time command; it deletes itself, so it is never managed.

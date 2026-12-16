@@ -9,7 +9,8 @@ cd "$(dirname "$0")/.." || exit 1
 
 # --- project settings ---------------------------------------------------
 BUILD_CMD="go build ./..."
-LINT_CMD='test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./...'
+# .claude/ is left out: it holds the worktrees of other issues.
+LINT_CMD='test -z "$(gofmt -l . | grep -v "^\.claude/" | tee /dev/stderr)" && go vet ./...'
 TEST_CMD="go test ./..."
 TEST_SERVICES_CMD=""  # goktest needs nothing running (in-memory SQLite)
 TEST_SERVICES_HINT=""
@@ -41,7 +42,7 @@ forbid() {
   shift 2
   say "$name"
   local hits rc
-  hits=$(grep -rnE "$@" 2>&1)
+  hits=$(grep -rnE --exclude-dir=.claude "$@" 2>&1)
   rc=$?
   if [ "$rc" -gt 1 ]; then
     bad "$name: grep failed"

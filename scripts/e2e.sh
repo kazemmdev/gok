@@ -95,6 +95,15 @@ out=$(SKIP_TESTS=0 bash scripts/check.sh 2>&1 || true)
 expect "only the bootstrap placeholders fail" "$(grep -c 'FAIL' <<<"$out")" "1"
 grep -q 'unfilled placeholders' <<<"$out" || fail "expected the placeholder check to be the failure"
 
+step "parallel tasks"
+git -c user.name=e2e -c user.email=e2e@example.com -c core.hooksPath=/dev/null commit -qm "base"
+git branch -M main
+wt=$(bash scripts/parallel.sh start feat/10-tags | tail -1)
+(cd "$wt" && "$GOK" make:module Tag name:string >/dev/null && go build ./...)
+expect "the issue is in flight" "$(bash scripts/parallel.sh | grep -c '^feat/10-tags')" "1"
+printf 'package tag\nvar   x=1\n' > "$wt/modules/tag/unformatted.go"
+expect "checks ignore other worktrees" "$(bash scripts/check.sh 2>&1 | grep -c 'FAIL')" "1"
+
 step "AI update"
 expect "a new service is up to date" "$("$GOK" ai:update | grep -c 'nothing to update')" "1"
 echo "# ours" >> .claude/agents/reviewer.md
