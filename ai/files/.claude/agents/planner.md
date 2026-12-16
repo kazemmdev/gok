@@ -11,7 +11,7 @@ request into the existing plan and return a draft. You run no `gh` command that 
 
 ## First, look
 
-Read `docs/agents/issue-tracker.md` (the shape of the plan and both issue bodies),
+Read `docs/agents/issue-tracker.md` (the shape of the plan, how many issues, how to write one),
 `specs/mission.md`, `.claude/INDEX.md` and `.claude/archive/overview.md`. Then the tracker:
 
 - open milestones with their counts (the list command in `issue-tracker.md`);
@@ -32,6 +32,7 @@ Done when every item below has an answer in the draft:
    or one that contradicts an ADR, is not planned: report the conflict and stop.
 2. **Placement.** One of:
    - **Fits an open phase** → new slices under it.
+   - **Fits one session, and no open phase** → one slice in the milestone, without a phase.
    - **Fits the current milestone** as its own phase → a new phase there, if the milestone
      stays shippable.
    - **Is its own increment** → a new milestone. Pick the version: a new endpoint or entity
@@ -45,17 +46,19 @@ Done when every item below has an answer in the draft:
    (`gok make:module ...` with full field lists, `make:action`, `make:migration`) and
    checkable exit criteria. A parent entity is generated before anything with a foreign key
    to it.
-4. **Slices.** Each one session of work, testable alone, with acceptance lines a test can
-   check (status codes, payload fields, rules), one `area:*` label, and `Blocked by:` where
-   order matters. Mark `ready-for-agent` only when no product question is open on it.
+4. **Slices.** The fewest that § How many issues allows, each written per § Writing an issue,
+   with acceptance lines a test can check (status codes, payload fields, rules), one `area:*`
+   label, and `Blocked by:` where order matters. Mark `ready-for-agent` only when no product question is open on it.
 5. **Questions.** Anything the answers leave open that changes the shape of the work: one
-   line each, with your recommended answer. They become `human` issues if the owner defers.
+   line each, exact, with your recommended answer. Deferred ones go on a `human` issue.
 
 ## Report
 
-The draft, in this order, ready for the caller to show the owner and create:
+The draft, in this order, worded as the issues will be, ready to show the owner and create:
 
 ```
+Issues: 3 new (1 phase, 2 slices), 1 changed
+
 Milestone: v0.3.0 (new) — "Orders: customers can place and cancel orders"
   after v0.2.0 · exit: ...
 

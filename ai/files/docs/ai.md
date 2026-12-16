@@ -71,9 +71,12 @@ its last issue closes.
 
 ## A new feature or a change of plan
 
-Run `/plan` with one sentence. It asks what it needs, the `planner` agent proposes where the
-work goes and which open issues change, and nothing is created until you approve. A request
-listed as out of scope in `specs/mission.md` is refused until you move it there yourself.
+Run `/plan` with one sentence. It asks exact questions, one decision each, and reads its
+understanding back for you to confirm. Then the `planner` agent proposes where the work
+goes and which open issues change, and nothing is created until you approve. It plans as few
+issues as it can (one for a small feature, a phase with 2–4 slices for a larger one) and keeps
+each short enough to read in 30 seconds. A request listed as out of scope in
+`specs/mission.md` is refused until you move it there yourself.
 
 ## Where knowledge goes
 

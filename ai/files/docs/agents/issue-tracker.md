@@ -17,24 +17,45 @@ milestone v0.2.0        a version: one releasable increment, its theme in the de
   plus the exit criteria. Versions ship in order; the current milestone is the lowest open one.
 - **Phase** = a parent issue titled `P<n> · <Title>`, numbered across the whole project, never
   reused. It belongs to exactly one milestone. A phase too big for its version splits first.
-- **Slice** = a sub-issue of a phase, in the same milestone, with one `area:*` label. Small
-  enough to build, review and commit in one session; testable on its own.
+- **Slice** = one behaviour a caller can use, built, reviewed and committed in one session.
+  A sub-issue of its phase if it has one, in the same milestone, with one `area:*` label.
+
+### How many issues
+
+Use the fewest issues that each still fit one session.
+
+- A feature that fits one session is **one issue**: a slice in an open phase, or on its own in
+  the milestone with no phase.
+- A larger feature is one phase with 2–4 slices. At five or more, merge slices first; keep the
+  fifth only with a reason in the draft.
+- One module's CRUD is one slice. Its migration, validation, tests and docs belong to it.
+- Split only where the work outgrows a session or one part must ship before another.
+
+### Writing an issue
+
+The owner should understand an issue in 30 seconds. Body: at most 15 lines for a slice, 20 for
+a phase.
+
+- **Title**: a verb and its object, up to 8 words: "Cancel an order".
+- **Plain, short sentences.** One fact per line, stated once. Name the exact endpoint, field
+  and status code.
+- **Acceptance**: 3–6 lines, each one check. Cases with the same result share a line;
+  every rule the owner gave stays.
+- Leave out background, implementation steps, what `CLAUDE.md` already requires, and any
+  section with nothing to say.
 
 ### Phase body
 
 ```markdown
 ## Goal
-One paragraph: what a caller can do when this phase is done.
+One or two sentences: what a caller can do when this phase is done.
 
 ## Generators
 - gok make:module Order customer_id:foreign total:decimal=12,2 status:string=20
 - gok make:action Order Cancel
 
 ## Exit criteria
-- [ ] Checkable statements: endpoints, statuses, rules, check.sh green.
-
-## Slices
-Listed automatically as sub-issues.
+- [ ] Up to 4 checkable results of the phase as a whole.
 ```
 
 ### Slice body
@@ -43,15 +64,15 @@ Listed automatically as sub-issues.
 Blocked by: #<n>          (only if it is; omit otherwise)
 
 ## What
-The behaviour, in the caller's terms.
+One or two sentences: the behaviour, in the caller's terms.
 
 ## Acceptance
 - [ ] `POST /orders` with a valid body → 201 and the resource.
 - [ ] Missing `customer_id` → 422 with a field error.
-- [ ] Each rule the slice adds, as a testable line.
+- [ ] Unknown customer → 404.
 
 ## Notes
-Generator command for this slice, files it touches, ADRs it depends on.
+(only if needed) The generator command when no phase lists it, an ADR it depends on.
 ```
 
 Order slices so a parent entity is generated before anything with a foreign key to it.
@@ -94,6 +115,7 @@ Order slices so a parent entity is generated before anything with a foreign key 
 ## What goes where
 
 - A decision made during the work → a comment: `Decision (owner, YYYY-MM-DD): …`.
-- A question only the owner can answer → an issue labelled `human`, linked from the one it blocks.
+- Questions only the owner can answer → one `human` issue per phase (or per slice without a
+  phase), one line per question with a recommended answer, linked from the slices it blocks.
 - Progress and closing comments → `scribe` writes them (`.claude/agents/scribe.md`).
 - A new feature, version or change of plan → `/plan`, never an ad hoc issue.

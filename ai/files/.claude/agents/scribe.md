@@ -33,13 +33,15 @@ One of:
 
 ## New issues
 
-Every new issue gets the milestone of the issue it came from, unless the caller says otherwise.
+Search the open issues first (`gh issue list --state open --search "<words>"`): when one covers
+it, comment there. Put related follow-ups on one issue. Write each per `issue-tracker.md`
+§ Writing an issue, in the milestone of the issue it came from unless the caller says otherwise.
 
-- **Follow-up or bug found along the way** → a new issue labelled `follow-up` or `bug` plus
+- **Follow-up or bug found along the way** → an issue labelled `follow-up` or `bug` plus
   its `area:*` label.
 - **A lesson** the caller hands you (something that would have saved an hour) → a new issue
   labelled `lesson`. `/retro` owns promoting it.
-- **A question only the owner can answer** → label `human`.
+- **A question only the owner can answer** → the `human` issue (§ What goes where).
 
 ## Report
 

@@ -39,10 +39,10 @@ func TestAISetupUsesTheIssueTracker(t *testing.T) {
 	}
 	for f, wants := range map[string][]string{
 		".claude/commands/bootstrap.md":              {"command -v gh", "gh auth status", "gh repo create", "planner", "Delete this file"},
-		".claude/commands/plan.md":                   {"planner", "AskUserQuestion", "milestone"},
+		".claude/commands/plan.md":                   {"planner", "AskUserQuestion", "milestone", "How to ask", "read it back"},
 		".claude/agents/planner.md":                  {"new milestone", "Changes current work"},
 		".claude/commands/task.md":                   {"gh issue view", "scribe"},
-		"docs/agents/issue-tracker.md":               {"sub_issues", "P<n> · <Title>", "vMAJOR.MINOR.PATCH"},
+		"docs/agents/issue-tracker.md":               {"sub_issues", "P<n> · <Title>", "vMAJOR.MINOR.PATCH", "### How many issues", "### Writing an issue"},
 		".claude/skills/writing-for-agents/SKILL.md": {"name: writing-for-agents"},
 		".claude/skills/writing-for-agents/LICENSE":  {"MIT"},
 		"CLAUDE.md":             {"# CLAUDE.md — svc", "`sqlite`", "/plan", "writing-for-agents"},

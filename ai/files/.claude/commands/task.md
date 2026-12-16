@@ -11,7 +11,8 @@ One task per session. At the end you tell me to `/clear`, however small the task
 
 ## 1. Read the ticket
 
-`gh issue view <n> --comments`, and its parent `phase` issue. State the title and milestone.
+`gh issue view <n> --comments`, and its parent `phase` issue if it has one. State the
+title and milestone.
 Then read `.claude/INDEX.md`, `.claude/archive/overview.md`, the archive file named by the
 `area:*` label, and only the ADRs that file or the ticket names. Nothing else yet.
 
@@ -37,7 +38,8 @@ code. A stale claim gets fixed or recorded on the ticket before dependent code i
 ## 5. Build, test-first
 
 Dispatch **`builder`** with the issue text, the docs you loaded, the files to touch, the
-generator command the phase lists, and the seams you expect it to test at. Pick its model:
+generator command the phase or the issue lists, and the seams you expect it to
+test at. Pick its model:
 
 | The diff touches                                          | Model    |
 | --------------------------------------------------------- | -------- |
