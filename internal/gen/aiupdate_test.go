@@ -41,13 +41,13 @@ func TestAISetupUsesTheIssueTracker(t *testing.T) {
 		".claude/commands/bootstrap.md":              {"command -v gh", "gh auth status", "gh repo create", "planner", "Delete this file"},
 		".claude/commands/plan.md":                   {"planner", "AskUserQuestion", "milestone", "How to ask", "read it back"},
 		".claude/agents/planner.md":                  {"new milestone", "Changes current work"},
-		".claude/commands/task.md":                   {"gh issue view", "scribe"},
-		"docs/agents/issue-tracker.md":               {"sub_issues", "P<n> · <Title>", "vMAJOR.MINOR.PATCH", "### How many issues", "### Writing an issue"},
+		".claude/commands/task.md":                   {"gh issue view", "scribe", "gh pr create --draft", "Never merge"},
+		"docs/agents/issue-tracker.md":               {"sub_issues", "P<n> · <Title>", "vMAJOR.MINOR.PATCH", "### How many issues", "### Writing an issue", "## Pull requests", "Closes #<n>"},
 		".claude/skills/writing-for-agents/SKILL.md": {"name: writing-for-agents"},
 		".claude/skills/writing-for-agents/LICENSE":  {"MIT"},
 		"CLAUDE.md":             {"# CLAUDE.md — svc", "`sqlite`", "/plan", "writing-for-agents"},
 		"docs/ai.md":            {"gok ai:update", "/bootstrap"},
-		".claude/settings.json": {"Bash(gh issue create:*)", "Bash(gh repo create:*)"},
+		".claude/settings.json": {"Bash(gh issue create:*)", "Bash(gh repo create:*)", "gok ai:guard", "gok ai:report"},
 	} {
 		got := readFile(t, filepath.Join(root, f))
 		for _, w := range wants {

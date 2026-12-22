@@ -56,12 +56,30 @@ The docs the caller named are your whole reading list. For gok APIs, use the `go
 
 ## Report
 
-Five things, short:
+A few lines first: the seams you tested, the `check.sh` result, and any edits of the owner you
+kept. Then this block. A hook refuses a report without it.
 
-1. The seams you tested, and the tests added (file, one line each).
-2. What you changed: paths, one line each.
-3. `check.sh` result.
-4. Anything you decided that the issue did not specify, and why.
-5. Anything you deliberately left alone.
+```report
+{
+  "worker": "builder",
+  "issue": 12,
+  "did": ["modules/order/actions_cancel.go: cancel an unpaid order"],
+  "decisions": [
+    {
+      "choice": "Cancelling twice returns 200",
+      "why": "A repeated tap on a slow phone should be harmless",
+      "alternatives": ["409"],
+      "askedOwner": false
+    }
+  ],
+  "evidence": [{ "acceptance": "Unknown order → 404", "test": "TestCancelUnknownOrder" }],
+  "leftAlone": ["ListOrders has no index on status"]
+}
+```
+
+- `decisions`: every choice the issue did not settle and a reviewer could have made otherwise.
+  `[]` means the issue settled everything; it is a claim, so check the diff before you make it.
+- `evidence`: one entry per acceptance line you covered.
+- Stopping to ask? Add `"blocked": "<the question>"`; `did` and `evidence` may then be `[]`.
 
 No summary of the code; the reviewer reads the diff.

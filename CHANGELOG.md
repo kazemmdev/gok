@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+- `/task` ends with a draft pull request instead of a local commit: it pushes the issue's own branch, and you approve by merging. The merge closes the issue (`Closes #<n>`), so a closed issue always means merged work.
+- The pull request lists every decision the agents made, what they did not choose, and the test for each acceptance line. `builder` and `tester` end with a `report` block for it.
+- Add `gok ai:guard` and `gok ai:report`, two Claude Code hooks. The guard blocks agents from pushing another branch, force-pushing, merging and skipping the commit checks. The report hook sends a worker back when it does not say what it decided.
+- Existing services: run `gok ai:update`, then copy the `hooks` and `permissions` blocks from `ai/files/.claude/settings.json` and § Git from `ai/files/CLAUDE.md.tmpl`, because the service owns those files. Until then `git push` and `gh pr create` ask you first.
 - Run several `/task` sessions at once: each issue gets its own worktree, and `/task` stops when its issue overlaps one in flight. Issues have a `Touches:` line, `/task` test-merges the other branches when it finishes, and `/sync <n>` updates a branch after another one merged.
-- `/task` asks for your approval before it commits, and keeps edits you make while it works.
+- `/task` keeps edits you make while it works.
 - `/task` starts a blocked issue only once its blocker is merged to `main`, not only closed.
 - Existing services get this with `gok ai:update`, plus a `.claude/worktrees/` line in `.gitignore` and two manual edits to `scripts/check.sh`, which the service owns. Without the edits, checks in the main checkout also scan the worktrees: in `LINT_CMD`, pipe `gofmt -l .` through `grep -v "^\.claude/"`; in `forbid`, add `--exclude-dir=.claude` to the `grep`.
 - `/plan` and `/bootstrap` ask exact questions, one decision each, and read the answers back for confirmation before drafting.

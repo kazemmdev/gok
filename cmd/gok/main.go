@@ -17,6 +17,7 @@ import (
 	"github.com/kazemmdev/gok"
 	"github.com/kazemmdev/gok/internal/banner"
 	"github.com/kazemmdev/gok/internal/gen"
+	"github.com/kazemmdev/gok/internal/hook"
 )
 
 const usage = `The Go framework for JSON API microservices
@@ -47,6 +48,7 @@ Fields: name:type[:modifier...]
 AI setup (inside a service)
   gok ai:update [--force]                              refresh gok's agents, commands and skills;
                                                        files you changed are kept unless --force
+  gok ai:guard | ai:report                             Claude Code hooks, called from .claude/settings.json
 
 Run the service's own commands (proxied to ` + "`go run .`" + `)
   gok serve | migrate | migrate:rollback [--step=N] | migrate:fresh [--seed] | migrate:status
@@ -78,6 +80,10 @@ func run(argv []string) error {
 		return newCommand(rest)
 	case "ai:update":
 		return aiUpdateCommand(rest)
+	case "ai:guard":
+		return hook.RunGuard(os.Stdin, os.Stdout)
+	case "ai:report":
+		return hook.RunReport(os.Stdin, os.Stdout)
 	}
 	if strings.HasPrefix(cmd, "make:") || cmd == "stub:publish" {
 		return makeCommand(cmd, rest)

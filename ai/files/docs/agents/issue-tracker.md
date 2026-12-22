@@ -85,7 +85,7 @@ issues may run together when they do not **overlap**.
 
 - They overlap when both change the same path: the same module, the same file in `shared/` or
   `config/`, or the same table. One also overlaps another when it needs code the other adds.
-- **In flight**: an issue whose branch is not on `main` yet, also after the issue is closed.
+- **In flight**: an issue whose branch is not on `main` yet.
   After `git fetch --prune origin`, list them with `git worktree list` and
   `git branch -a --no-merged origin/main --list '*/[0-9]*'`. A squash-merged branch still shows
   there; § Commands, "Blocking" tells whether its commit is on `main`.
@@ -97,6 +97,32 @@ issues may run together when they do not **overlap**.
   branch merges; `/sync <n>` resolves it by keeping both sides.
 - **Test-merge**: `git merge-tree --write-tree --name-only --no-messages HEAD <branch>` changes
   nothing; exit code 1 means a conflict, and it names the files (git 2.38+).
+
+## Pull requests
+
+One issue, one branch, one pull request. It opens as a draft once the checks and the review pass.
+The owner reads it, merges it, and the merge closes the issue. Title: the commit subject. Body:
+
+```markdown
+Closes #<n>
+
+One or two sentences: what a caller can do now.
+
+## Decisions
+- **<choice>**: <why>. Not chosen: <alternatives>. (<worker>, or "owner" when I answered)
+
+## Evidence
+- [x] <acceptance line> → `<test name>`
+
+## Open notes
+- <what the reviewer or a worker left alone>
+```
+
+- Copy decisions and evidence from the workers' `report` blocks; add none and drop none. No
+  decisions → "The issue settled everything."
+- An acceptance line without a test stays unticked, with the reason.
+- Leave out an empty § Open notes.
+- Last open slice of a phase, and its exit criteria hold → add `Closes #<phase>`.
 
 ## Commands
 
@@ -140,5 +166,6 @@ issues may run together when they do not **overlap**.
 - A decision made during the work → a comment: `Decision (owner, YYYY-MM-DD): …`.
 - Questions only the owner can answer → one `human` issue per phase (or per slice without a
   phase), one line per question with a recommended answer, linked from the slices it blocks.
-- Progress and closing comments → `scribe` writes them (`.claude/agents/scribe.md`).
+- What a worker decided → the pull request (§ Pull requests).
+- Progress comments → `scribe` writes them (`.claude/agents/scribe.md`).
 - A new feature, version or change of plan → `/plan`, never an ad hoc issue.

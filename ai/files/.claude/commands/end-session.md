@@ -10,8 +10,7 @@ inheriting this context.
    in the branch name; if it is not, ask me which issue.
 2. Dispatch **`scribe`** with a factual summary: what is done, what is half-done and where
    the loose end is, the next concrete action, real blockers, and any decision I made this
-   session. It writes a progress comment (or closes the issue if the work is complete and
-   committed).
+   session. It writes a progress comment. The issue closes when its pull request merges.
 3. Route anything that is not "where I am and what is next" elsewhere:
    - a rule future work must follow → the archive file, in the next commit;
    - a decision with alternatives → an ADR;

@@ -1,10 +1,10 @@
 ---
-description: Run one GitHub issue end to end — scope, worktree, build test-first, check, review, my approval, commit, record
+description: Run one GitHub issue end to end — scope, worktree, build test-first, check, review, commit, draft pull request
 argument-hint: "<issue number>"
-allowed-tools: Read, Edit, Grep, Glob, Agent, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(bash scripts/check.sh), Bash(git fetch:*), Bash(git worktree:*), Bash(git merge-tree:*), Bash(git -C:*), Bash(cp:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git checkout:*), Bash(git branch:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh api:*), Bash(go test:*), Bash(go build:*), Bash(go vet:*)
+allowed-tools: Read, Edit, Grep, Glob, Agent, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(bash scripts/check.sh), Bash(git fetch:*), Bash(git worktree:*), Bash(git merge-tree:*), Bash(git -C:*), Bash(cp:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git checkout:*), Bash(git push -u origin:*), Bash(git branch:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh pr create:*), Bash(gh pr view:*), Bash(gh pr list:*), Bash(gh pr edit:*), Bash(gh api:*), Bash(go test:*), Bash(go build:*), Bash(go vet:*)
 ---
 
-Run issue `#$ARGUMENTS` all the way to a commit. With no argument, use the next action
+Run issue `#$ARGUMENTS` all the way to a draft pull request, which I review and merge. With no argument, use the next action
 `/start-session` would name, and say which issue you picked.
 
 I may be watching the worktree in VS Code and editing it while you work. **A change you and your
@@ -16,7 +16,8 @@ One task per session. At the end you tell me to `/clear`, however small the task
 ## 1. Read the ticket
 
 `gh issue view <n> --comments`, and its parent `phase` issue if it has one. State the
-title and milestone.
+title and milestone. If its branch already has a pull request, read that too
+(`gh pr view <branch> --comments`): my comments there are what to change now.
 Then read `.claude/INDEX.md`, `.claude/archive/overview.md`, the archive file named by the
 `area:*` label, and only the ADRs that file or the ticket names. Nothing else yet.
 
@@ -59,7 +60,8 @@ code. A stale claim gets fixed or recorded on the ticket before dependent code i
 
 Dispatch **`builder`** with the issue text, the docs you loaded, the files to touch, the
 generator command the phase or the issue lists, any edits of mine so far, and the seams you expect it to
-test at. Pick its model:
+test at. Keep the `report` block it returns; § 10 copies it into the pull request. A `blocked`
+report is a question: settle it with me, then dispatch again. Pick its model:
 
 | The diff touches                                          | Model    |
 | --------------------------------------------------------- | -------- |
@@ -75,7 +77,7 @@ When a task spans rows, take the highest. For "where does X live", use **`locate
 ## 6. Independent tests
 
 Dispatch **`tester`** when the diff touches an item of `docs/agents/testing.md`
-§ Required coverage. Otherwise skip it and say why.
+§ Required coverage. Otherwise skip it and say why. Keep its `report` block too.
 
 ## 7. Check
 
@@ -93,34 +95,30 @@ left, findings verbatim. Do not commit with blocking findings open.
 If a rule future work must follow changed, edit the `.claude/archive/` file in this commit.
 A new decision with alternatives is a new ADR in `docs/adr/`; ask me first.
 
-## 10. My approval, then commit
+## 10. Commit, push, draft pull request
 
-Stop before committing. Show me, in under fifteen lines: what now works, the changed files with a
-few words each, the `check.sh` result, the reviewer's open observations, and the worktree path.
-Then ask with `AskUserQuestion`: **Commit** or **Change something**.
+Go on only when `check.sh` passes, no blocking finding is open and no question to me is
+unanswered. I approve in the pull request, not here.
 
-- **Change something**: I tell you what, or I edit the files and say so. Read `git diff` again,
-  make the change (through `builder` when it is more than a few lines), repeat steps 7 and 8 on
-  it, and ask again. These rounds do not count as repair rounds.
-- **Commit**: if files changed after the last review, repeat steps 7 and 8 first. A new blocking
-  finding comes back to me.
+1. `git diff` once more. If files changed after the last review, repeat steps 7 and 8 first.
+2. `git add` the relevant paths and commit with a conventional prefix and `(#<n>)` in the
+   subject. The pre-commit hook runs `check.sh`; never pass `--no-verify`.
+3. `git push -u origin <branch>`: this issue's branch and nothing else.
+4. `gh pr create --draft`, title and body per `docs/agents/issue-tracker.md` § Pull requests.
+   A pull request that exists gets `gh pr edit --body-file -` with the new decisions added.
 
-Only my **Commit** allows the commit. `git add` the relevant paths and commit with a conventional prefix and `(#<n>)` in the
-subject. The pre-commit hook runs `check.sh`; never pass `--no-verify`.
-
-**Do not push.** Push stays mine.
+**Never merge.** Merging is mine, and it closes the issue.
 
 ## 11. Record
 
-Dispatch **`scribe`** with a factual summary: the issue number, the commit sha, the
-verification commands and their results, anything half-finished, decisions I made,
-follow-ups and lessons (a lesson is something that would have saved an hour, nothing
-smaller). It closes or comments on the issue, and closes the phase when its last slice closes.
+Dispatch **`scribe`** with a factual summary: the issue number, the pull request, anything
+half-finished, decisions I made, follow-ups and lessons (a lesson is something that would have
+saved an hour, nothing smaller).
 
 ## 12. Stop
 
 Test-merge each branch in flight (§ Running in parallel), then `ExitWorktree` with `keep`.
 
-Tell me in a few lines: what was done, the branch and sha, what is left open, and that it is
-safe to `/clear`. For each conflict with another branch, name the files and say: merge one
+Tell me in a few lines: what was done, the pull request link, what is left open, and that it is
+safe to `/clear`. To change something, I comment on the pull request and run `/task <n>` again. For each conflict with another branch, name the files and say: merge one
 pull request, then run `/sync <n>` for the other.

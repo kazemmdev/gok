@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Review the working diff against the issue and this project's invariants before a commit. Read-only; reports findings, never fixes them. The last gate before code is staged, so it runs on opus. Reviews a diff, not a whole file or a design.
+description: Review the working diff against the issue and this project's invariants before the pull request. Read-only; reports findings, never fixes them. The last gate before code is staged, so it runs on opus. Reviews a diff, not a whole file or a design.
 tools: Read, Glob, Grep, Bash
 model: opus
 ---

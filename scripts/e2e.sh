@@ -110,4 +110,17 @@ expect "a new service is up to date" "$("$GOK" ai:update | grep -c 'nothing to u
 echo "# ours" >> .claude/agents/reviewer.md
 expect "a changed agent is kept" "$("$GOK" ai:update | grep -c 'kept .*reviewer.md')" "1"
 
+step "AI hooks, as .claude/settings.json calls them"
+hook() { # event, matcher, stdin
+  python3 -c "import json,sys; print(next(h['hooks'][0]['command'] for h in json.load(open('.claude/settings.json'))['hooks'][sys.argv[1]] if h['matcher']==sys.argv[2]))" "$1" "$2" > "$WORK/hook.sh"
+  PATH="${HOOK_PATH:-$WORK:$PATH}" /bin/bash "$WORK/hook.sh" <<<"$3"
+}
+bash_call() { python3 -c "import json,sys; print(json.dumps({'hook_event_name':'PreToolUse','tool_name':'Bash','cwd':sys.argv[1],'tool_input':{'command':sys.argv[2]}}))" "$PWD/$wt" "$1"; }
+expect "an agent may push its issue branch" "$(hook PreToolUse Bash "$(bash_call 'git push -u origin HEAD')")" ""
+expect "but not main" "$(hook PreToolUse Bash "$(bash_call 'git push origin HEAD:main')" | json 'd["hookSpecificOutput"]["permissionDecision"]')" "deny"
+expect "nor merge" "$(hook PreToolUse Bash "$(bash_call 'gh pr merge 1')" | json 'd["hookSpecificOutput"]["permissionDecision"]')" "deny"
+code=0; HOOK_PATH=/usr/bin:/bin hook PreToolUse Bash "$(bash_call 'ls')" >/dev/null 2>&1 || code=$?
+expect "without gok the command is blocked" "$code" "2"
+expect "a worker without a report goes back" "$(hook SubagentStop 'builder|tester' '{"hook_event_name":"SubagentStop","agent_type":"builder","last_assistant_message":"done"}' | json 'd["decision"]')" "block"
+
 printf '\n\033[32mAll end-to-end checks passed.\033[0m\n'
