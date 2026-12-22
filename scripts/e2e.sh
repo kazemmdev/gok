@@ -95,6 +95,36 @@ out=$(SKIP_TESTS=0 bash scripts/check.sh 2>&1 || true)
 expect "only the bootstrap placeholders fail" "$(grep -c 'FAIL' <<<"$out")" "1"
 grep -q 'unfilled placeholders' <<<"$out" || fail "expected the placeholder check to be the failure"
 
+step "AI check script: calls between modules"
+cat > modules/post/actions_category.go <<'GO'
+package post
+
+import (
+	"context"
+
+	"example.com/demo/modules/category"
+)
+
+// CategoryName asks the category module through its exported action.
+func CategoryName(ctx context.Context, id string) (string, error) {
+	c, err := category.GetCategory(ctx, id)
+	return c.Name, err
+}
+GO
+expect "another module's action is allowed" "$(SKIP_TESTS=1 bash scripts/check.sh 2>&1 | grep -c 'FAIL')" "1"
+cat > modules/post/actions_category.go <<'GO'
+package post
+
+import cat "example.com/demo/modules/category"
+
+var categoryModel cat.Category
+var categoryHandler = cat.Handler{}
+GO
+out=$(SKIP_TESTS=1 bash scripts/check.sh 2>&1 || true)
+expect "another module's model and handler are not" "$(grep -cE '^modules/post/actions_category.go:[56]:' <<<"$out")" "2"
+expect "and they fail the check" "$(grep -c 'FAIL' <<<"$out")" "2"
+rm modules/post/actions_category.go
+
 step "parallel tasks"
 git -c user.name=e2e -c user.email=e2e@example.com -c core.hooksPath=/dev/null commit -qm "base"
 git branch -M main
