@@ -39,13 +39,20 @@ Progress, decisions and what shipped are issue comments. There are no state file
 ```
 claude
 /start-session          where things stand and the next unblocked slice
-/task 41                one issue: tests first, build, check, review, your approval, commit
+/task 41                one issue: tests first, build, check, review, draft pull request
 /clear                  always, after each task
 ```
 
 `/task` works in `.claude/worktrees/<n>` on its own branch; your checkout stays as it is. It
-never pushes. Push and open PRs yourself; close the milestone and tag the release when
-its last issue closes.
+pushes that branch and opens a draft pull request with the decisions the agents made and the test
+for each acceptance line. You review and merge it, and the merge closes the issue. To change
+something, comment on the pull request and run `/task 41` again. Close the milestone and tag the
+release when its last issue closes.
+
+Two hooks in `.claude/settings.json` keep this honest. `gok ai:guard` stops an agent that pushes
+another branch, merges, or skips the commit checks. `gok ai:report` sends a worker back when it
+does not say what it decided. The guard catches mistakes; it is no sandbox. For a rule nobody can
+pass, protect `main` on GitHub.
 
 ## Several tasks at once
 
@@ -62,8 +69,7 @@ terminal 2:  claude → /task 12
   other one keeps running.
 - **Edit.** Change any file in a task's folder and save. The agent keeps your edits. To ask for
   something instead, type it in that task's terminal.
-- **Confirm.** `/task` stops before it commits and asks you: Commit or Change something. Nothing
-  is committed until you choose Commit.
+- **Confirm.** You approve in the pull request. Nothing reaches `main` until you merge it.
 
 What keeps the tasks apart:
 
@@ -72,8 +78,9 @@ What keeps the tasks apart:
   and the files they changed. On an overlap it stops and names an issue that can run instead.
 - When a task finishes, it test-merges the other branches and names any files that conflict.
 - Two new modules both add a line to `modules/modules.go`, so the second pull request can
-  still conflict there. After the first one merges, run `/sync 12`, then push.
-- An issue blocked by #10 can start once #10 is merged to `main`, not only closed.
+  still conflict there. After the first one merges, run `/sync 12`, which updates the other
+  pull request.
+- An issue blocked by #10 can start once #10 is merged to `main`.
 - After a branch is merged, remove its folder: `git worktree remove .claude/worktrees/10`.
 
 Each worktree starts with a copy of your `.env`. Tests use in-memory SQLite and stay separate.
@@ -88,7 +95,7 @@ in a worktree's `.env` before running migrations there. To serve two at once, ch
 | `/bootstrap`     | One-time setup: GitHub, interview, plan as milestones and issues. Deletes itself. |
 | `/start-session` | Reads git and the tracker; names the in-progress issue or the next slice     |
 | `/plan <idea>`   | Interviews you about a new feature or a change, drafts where it fits (open phase, current milestone, a new version, or changes to open issues), and creates the issues after you approve |
-| `/task <n>`      | Runs one issue end to end and commits it after you approve                   |
+| `/task <n>`      | Runs one issue end to end and opens a draft pull request                     |
 | `/sync <n>`      | Merges the latest main into an issue's branch, so its pull request merges cleanly |
 | `/check`         | Runs `scripts/check.sh` and reports only failures                            |
 | `/end-session`   | Leaves a progress comment on the issue so the next session starts clean      |
@@ -102,7 +109,7 @@ in a worktree's `.env` before running migrations there. To serve two at once, ch
 | `builder`  | Implements one issue, red → green                                | per `/task`|
 | `tester`   | Second pass on required coverage; never edits production code    | sonnet     |
 | `reviewer` | Reviews the diff against the issue and the rules; read-only      | opus       |
-| `scribe`   | Writes progress and closing comments; opens follow-ups           | sonnet     |
+| `scribe`   | Writes progress comments; opens follow-ups                       | sonnet     |
 | `locate`   | "Where is X"                                                     | haiku      |
 
 ## A new feature or a change of plan

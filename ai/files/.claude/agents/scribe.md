@@ -1,6 +1,6 @@
 ---
 name: scribe
-description: Record a finished or paused task on its GitHub issue: a progress comment, or the closing comment with what shipped and how it was verified, plus follow-up and lesson issues. Receives a summary from the caller. Not for writing code, ADRs or archive files.
+description: Record a finished or paused task on its GitHub issue: a progress comment, or where the pull request is and how it was verified, plus follow-up and lesson issues. Receives a summary from the caller. Not for writing code, ADRs or archive files.
 tools: Read, Glob, Grep, Bash
 model: sonnet
 ---
@@ -21,11 +21,9 @@ shows, not from the caller's summary alone. If the two disagree, the tree wins a
 `docs/agents/issue-tracker.md` has the `gh` commands, the labels and the `Decision` format.
 One of:
 
-- **Task finished:** `gh issue close <n> --comment` with: what shipped (commit shas), how it
-  was verified (commands and results), and the follow-up issues you opened. If it is a slice,
-  check its phase's sub-issues: when every slice is closed and the exit criteria hold, close
-  the phase too, with a comment listing the slices. When the last open issue of a milestone
-  closes, say so in your report; the owner closes the milestone and tags the release.
+- **Task finished:** `gh issue comment <n>` with the pull request link, how the work was
+  verified, and the follow-up issues you opened. **Do not close it:** `Closes #<n>` in the pull
+  request does that at the merge, so a closed issue always means merged work.
 - **Task paused:** `gh issue comment <n>` with what is done, what is half-done and where the
   loose end is ("cancel endpoint saves, refund path untested, `refundOrder` still a stub"), and
   the next concrete action. The next session acts on it without this conversation.

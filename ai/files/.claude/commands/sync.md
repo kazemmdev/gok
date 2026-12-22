@@ -1,7 +1,7 @@
 ---
 description: Bring a finished issue branch up to date with main, so its pull request merges without conflicts
 argument-hint: "<issue number>"
-allowed-tools: Read, Edit, Grep, Glob, EnterWorktree, ExitWorktree, Bash(bash scripts/check.sh), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git merge:*), Bash(git fetch:*), Bash(git worktree:*), Bash(git branch:*), Bash(gofmt:*), Bash(gh issue view:*)
+allowed-tools: Read, Edit, Grep, Glob, EnterWorktree, ExitWorktree, Bash(bash scripts/check.sh), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git merge:*), Bash(git fetch:*), Bash(git worktree:*), Bash(git branch:*), Bash(git push -u origin:*), Bash(gofmt:*), Bash(gh issue view:*)
 ---
 
 Merge the latest main into the branch of issue `#$ARGUMENTS`. With no argument, use the
@@ -17,5 +17,6 @@ current branch's issue.
    `git merge --abort` and show me the conflict with your recommendation.
 4. **Check.** `bash scripts/check.sh`, also after a clean merge: two changes can merge cleanly
    and still break each other. Done when it passes and the merge is committed.
-5. `ExitWorktree` with `keep`. Tell me what came in, what you resolved, and that the branch is
-   ready to push. **Do not push.** Push stays mine.
+5. **Push.** `git push -u origin <branch>`, when the branch has a pull request.
+6. `ExitWorktree` with `keep`. Tell me what came in, what you resolved, and that the pull
+   request is up to date.

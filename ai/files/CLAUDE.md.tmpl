@@ -73,7 +73,7 @@ Request → `handler.go` → `actions.go` → `orm` → database. Each layer onl
 | ---------------- | ---------------------------------------------------------------- |
 | `/start-session` | First thing in a fresh session                                   |
 | `/plan <idea>`   | A new feature, a new version, or a change to the current plan    |
-| `/task <n>`      | One issue end to end: build test-first, review, approval, commit |
+| `/task <n>`      | One issue end to end: build test-first, review, draft PR         |
 | `/sync <n>`      | Another branch merged first: bring this one up to date with main |
 | `/check`         | Run `scripts/check.sh`                                           |
 | `/end-session`   | Before `/clear`: progress goes on the issue                      |
@@ -88,8 +88,8 @@ Routine commands and edits run unattended. Stop and ask only for:
 1. **A product decision with no single right answer:** one short question, the options, your
    recommendation. Do not silently pick and do not build both.
 2. **A breaking API or schema change, a new call to another service, or a conflict with an ADR.**
-3. **Anything `.claude/settings.json` marks `ask`:** pushing, creating a repo or a PR, adding a
-   dependency, wiping the database.
+3. **Anything `.claude/settings.json` marks `ask`:** creating a repo, adding a dependency, wiping the
+   database.
 
 Everything else: decide it and state the assumption in your summary.
 
@@ -110,7 +110,8 @@ made by `/task`), cut from `main`: `feat/<n>-<short-title>`,
 `fix/<n>-<short-title>` for a `bug`, `chore/<n>-<short-title>` for tooling and docs.
 `<short-title>` is a few kebab-case words from the issue title. Commit subjects use a
 conventional prefix and reference the issue: `feat(post): publish a draft (#12)`.
-Never push, force-push or delete anything on `origin` without asking.
+Push only the issue's own branch and open its pull request as a draft; the owner merges, and the
+merge closes the issue. A hook (`gok ai:guard`) blocks every other push, a merge and `--no-verify`.
 
 ```bash
 bash scripts/check.sh                   # build, gofmt + vet, layering greps, caps, tests
@@ -129,8 +130,8 @@ The pre-commit hook (`.githooks/`) runs `check.sh`.
 2. Behaviour changes have tests at their seams (`docs/agents/testing.md`), written first and
    seen failing first; every new endpoint has one, including a failure case.
 3. A schema change has a migration whose Down undoes its Up.
-4. The issue has a closing comment: commits, verification commands and results, follow-ups
-   opened. Never close an issue with a misleading comment.
+4. The pull request says `Closes #<n>`, lists every decision the issue did not settle, and names
+   the test for each acceptance line.
 5. The archive or an ADR is updated if a rule future work must follow changed.
 
 ## Context budget

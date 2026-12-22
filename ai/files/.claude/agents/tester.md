@@ -23,7 +23,19 @@ test.
 
 ## Report
 
-- Each required-coverage item the diff touches → the test that covers it.
-- Tests added, one line each.
 - The run result: counts, and every failure verbatim.
 - For each failure: test wrong or code wrong, and what should change.
+
+Then this block. A hook refuses a report without it. `evidence` has one entry per
+required-coverage item the diff touches, `did` the tests you added (or "nothing missing"), and
+`decisions` every choice the issue did not settle, or `[]`.
+
+```report
+{
+  "worker": "tester",
+  "issue": 12,
+  "did": ["order_test.go: TestCancelOtherCustomersOrder"],
+  "decisions": [{ "choice": "...", "why": "...", "alternatives": ["..."], "askedOwner": false }],
+  "evidence": [{ "acceptance": "Cross-user access → 404", "test": "TestCancelOtherCustomersOrder" }]
+}
+```

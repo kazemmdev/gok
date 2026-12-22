@@ -37,7 +37,7 @@ If none of the rungs fit, leave it open and say why in the report.
 
 ## Also
 
-- Read the last ten closing comments: list them with
+- Read the comments of the last ten closed issues: list them with
   `gh issue list --state closed --limit 10 --json number,title`, then
   `gh issue view <n> --comments` for each. The same gotcha twice is a lesson nobody wrote;
   open it and run it up the ladder.

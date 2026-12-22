@@ -79,16 +79,29 @@ current milestone, makes a worktree in `.claude/worktrees/41` on branch `feat/41
   generates everything else around the test;
 - `tester` adds a second pass when the diff touches required coverage;
 - `check.sh` runs, `reviewer` checks the diff against the issue and the rules (at most two
-  repair rounds). Then `/task` shows you the result and waits: you approve, or change something.
-  Only after you approve is it committed, with `(#41)` in the subject;
-- `scribe` closes the issue with what shipped and how it was verified, and closes the phase
-  when its last slice closes. Nothing is pushed; that stays yours.
+  repair rounds);
+- `/task` commits with `(#41)` in the subject, pushes that branch and opens a **draft pull
+  request**: the decisions the agents made and what they did not choose, and the test for each
+  acceptance line;
+- `scribe` comments on the issue with the pull request and opens follow-ups.
+
+You review and merge, and the merge closes the issue. To change something, comment on the pull
+request and run `/task 41` again.
+
+Two hooks in `.claude/settings.json` run on your machine:
+
+- `gok ai:guard` checks every shell command of an agent. It blocks a push to anything but the
+  issue's own branch, a force-push, a merge (also through `gh api`), and `--no-verify`. If it
+  cannot run, the command is blocked. It catches mistakes and is no sandbox: protect `main` on
+  GitHub for a rule nobody can pass.
+- `gok ai:report` sends `builder` and `tester` back once when their report misses the decisions or
+  the evidence.
 
 ## Several tasks at once
 
 Run `/task 10` in one terminal and `/task 12` in another. Each works in its own worktree
 (`.claude/worktrees/10`) and branch. Switch terminals to answer a paused task, edit its files
-yourself if you want, and approve each one before it commits.
+yourself if you want, and approve each one in its pull request.
 
 Three things keep them from conflicting on GitHub:
 
@@ -98,9 +111,9 @@ Three things keep them from conflicting on GitHub:
    on `origin`, and stops on an overlap.
 3. **Before merging.** A finished task test-merges the other branches and lists conflicts.
    Two new modules both add a line to `modules/modules.go`, so one can remain there: merge one
-   pull request, run `/sync 12`, then push the other.
+   pull request, then run `/sync 12` for the other.
 
-A blocked issue starts once its blocker is merged to `main`, not only closed, because new
+A blocked issue starts once its blocker is merged to `main`, because new
 branches start from `main`. After a merge, remove the folder with
 `git worktree remove .claude/worktrees/10`. Worktrees copy your `.env`, so with MySQL or Postgres they share one database unless
 you change `DB_DATABASE`.
@@ -127,8 +140,8 @@ in `docs/agents/issue-tracker.md`.
 | `/bootstrap`     | One-time: GitHub, interview, plan as milestones and issues; deletes itself |
 | `/start-session` | Reads git and the tracker; names the in-progress issue or next slice  |
 | `/plan <idea>`   | Interview, draft with `planner`, create the issues after approval     |
-| `/task <n>`      | One issue end to end, committed after you approve                     |
-| `/sync <n>`      | Merges the latest main into an issue's branch before you push it      |
+| `/task <n>`      | One issue end to end, up to a draft pull request                      |
+| `/sync <n>`      | Merges the latest main into an issue's branch and pushes it           |
 | `/check`         | Runs `scripts/check.sh`, reports only failures                        |
 | `/end-session`   | A progress comment on the issue, so the next session starts clean     |
 | `/retro`         | Turns `lesson` issues into checks or rules, then closes them          |

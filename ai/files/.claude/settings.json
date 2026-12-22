@@ -39,18 +39,21 @@
       "Bash(gh issue comment:*)",
       "Bash(gh issue edit:*)",
       "Bash(gh issue close:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr comment:*)",
       "Bash(gh label:*)",
       "Bash(gh api:*)"
     ],
     "ask": [
-      "Bash(git push:*)",
       "Bash(go get:*)",
       "Bash(gok migrate:fresh:*)",
       "Bash(gok migrate:reset:*)",
       "Bash(gh repo create:*)",
       "Bash(gh repo edit:*)",
-      "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)",
       "Bash(gh release:*)"
     ],
     "deny": [
@@ -64,6 +67,7 @@
       "Bash(docker compose down -v:*)",
       "Bash(rm -rf:*)",
       "Bash(rm -fr:*)",
+      "Bash(gh pr merge:*)",
       "Bash(gh issue delete:*)",
       "Bash(gh repo delete:*)",
       "Bash(gh api -X DELETE:*)",
@@ -74,6 +78,30 @@
       "Read(./.claude/worktrees/**/.env)",
       "Edit(./.claude/worktrees/**/.env)",
       "Write(./.claude/worktrees/**/.env)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "gok ai:guard || { echo 'gok ai:guard did not run, so the command was blocked. Install the gok version in go.mod.' >&2; exit 2; }",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [{ "type": "command", "command": "gok ai:report", "timeout": 20 }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "builder|tester",
+        "hooks": [{ "type": "command", "command": "gok ai:report", "timeout": 20 }]
+      }
     ]
   }
 }
