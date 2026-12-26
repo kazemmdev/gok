@@ -95,24 +95,33 @@ FORBID_ALLOW='\./database/migrations/' forbid "layering: schema only in database
 
 # Add the service's own invariant checks here, in the forbid shape (/bootstrap, /retro).
 
-say "layering: modules do not import each other's internals"
+say "layering: modules use each other only through exported actions"
+# Importing another module to call its actions is fine. Its Handler and the models in its
+# model.go are not, and a dot import would hide which one is used.
 module=$(awk '/^module /{print $2; exit}' go.mod 2>/dev/null)
 hits=""
-for dir in modules/*/; do
-  [ -d "$dir" ] || continue
-  name=$(basename "$dir")
-  found=$(grep -lE "\"$module/modules/[a-z0-9]+\"" "$dir"*.go 2>/dev/null | while read -r f; do
-    grep -oE "\"$module/modules/[a-z0-9]+\"" "$f" | grep -v "/modules/$name\"" | sed "s|^|$f: |"
-  done)
-  [ -n "$found" ] && hits="$hits$found"$'\n'
+for f in modules/*/*.go; do
+  [ -f "$f" ] || continue
+  own=$(basename "$(dirname "$f")")
+  while IFS= read -r import; do
+    [ -n "$import" ] || continue
+    other=$(printf '%s' "$import" | sed -E 's|.*/modules/([A-Za-z0-9_]+)".*|\1|')
+    [ "$other" = "$own" ] && continue
+    alias=$(printf '%s' "$import" | awk '{sub(/^import /, ""); print (NF > 1 && $1 !~ /^"/) ? $1 : ""}')
+    if [ "$alias" = "." ]; then
+      hits="$hits$f: dot import of modules/$other"$'\n'
+      continue
+    fi
+    models=$(sed -nE 's/^type ([A-Z][A-Za-z0-9_]*) struct.*/\1/p' "modules/$other/model.go" 2>/dev/null | tr '\n' '|')
+    found=$(grep -nE "(^|[^A-Za-z0-9_.])${alias:-$other}\.(${models}Handler)([^A-Za-z0-9_]|$)" "$f" | grep -vE '^[0-9]+:[[:space:]]*//' | sed "s|^|$f:|")
+    [ -n "$found" ] && hits="$hits$found"$'\n'
+  done < <(grep -hoE "([A-Za-z0-9_.]+[[:space:]]+)*\"$module/modules/[A-Za-z0-9_]+\"" "$f")
 done
-if [ -n "${hits//$'\n'/}" ]; then
-  # Importing another module is allowed only to call its exported actions;
-  # this flags every cross-import so the reviewer looks at it.
-  bad "cross-module import — call the other module's actions, never its model or handler"
+if [ -n "$hits" ]; then
+  bad "another module's model or handler — call its exported actions"
   printf '%s' "$hits"
 else
-  ok "no cross-module imports"
+  ok "only exported actions"
 fi
 
 say "migrations are registered"

@@ -8,6 +8,7 @@
 - Existing services get this with `gok ai:update`, plus a `.claude/worktrees/` line in `.gitignore` and two manual edits to `scripts/check.sh`, which the service owns. Without the edits, checks in the main checkout also scan the worktrees: in `LINT_CMD`, pipe `gofmt -l .` through `grep -v "^\.claude/"`; in `forbid`, add `--exclude-dir=.claude` to the `grep`.
 - `/plan` and `/bootstrap` ask exact questions, one decision each, and read the answers back for confirmation before drafting.
 - The AI setup plans fewer, shorter issues: one for a small feature, a phase with 2–4 slices for a larger one, with length limits in `docs/agents/issue-tracker.md`. Existing services get this with `gok ai:update`.
+- Fix: `scripts/check.sh` rejected every import of another module, also to call its exported actions, which `CLAUDE.md` allows. It now fails only on another module's model or `Handler`, with the file and line (#5). Services own `check.sh`, so copy the "layering: modules use each other" block from `ai/files/scripts/check.sh`.
 
 ## v0.1.3 (2026-12-12)
 
